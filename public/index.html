@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Metanoia — TinyML Water Quality Monitor</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0b1220;
+      --card: #121b2e;
+      --border: #1e2d4a;
+      --text: #e6edf7;
+      --muted: #8ea0bd;
+      --safe: #10b981;
+      --unsafe: #ef4444;
+      --accent: #38bdf8;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    .wrap { max-width: 1120px; margin: 0 auto; padding: 24px 16px 48px; }
+    header {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+      gap: 12px; margin-bottom: 20px;
+    }
+    h1 { margin: 0; font-size: 1.5rem; letter-spacing: -0.02em; }
+    .sub { color: var(--muted); font-size: 0.9rem; margin-top: 4px; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 6px 12px; border-radius: 999px; font-size: 0.85rem; font-weight: 600;
+      border: 1px solid var(--border); background: var(--card);
+    }
+    .banner {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+      gap: 16px; padding: 18px 20px; border-radius: 14px;
+      background: var(--card); border: 1px solid var(--border); margin-bottom: 18px;
+    }
+    .banner.safe { border-left: 5px solid var(--safe); }
+    .banner.unsafe { border-left: 5px solid var(--unsafe); }
+    .status-title { font-size: 1.35rem; font-weight: 700; text-transform: uppercase; }
+    .safe-text { color: var(--safe); }
+    .unsafe-text { color: var(--unsafe); }
+    .grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 14px; margin-bottom: 20px;
+    }
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 12px; padding: 16px;
+    }
+    .label { color: var(--muted); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.04em; }
+    .value { font-size: 1.8rem; font-weight: 700; margin-top: 6px; }
+    .unit { font-size: 0.9rem; color: var(--muted); font-weight: 500; }
+    .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 20px; }
+    button {
+      background: #1a2944; color: var(--text); border: 1px solid var(--border);
+      padding: 9px 14px; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 0.88rem;
+    }
+    button:hover { border-color: var(--accent); }
+    button.danger { border-color: rgba(239, 68, 68, 0.5); }
+    .two-col { display: grid; grid-template-columns: 2fr 1fr; gap: 16px; }
+    @media (max-width: 820px) { .two-col { grid-template-columns: 1fr; } }
+    table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+    th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-weight: 600; }
+    .alert-item { padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 0.86rem; }
+    .muted { color: var(--muted); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>Metanoia — Water Bacteria Classification</h1>
+        <div class="sub">ESP32-S3 TinyML + LoRa 433 MHz &bull; 4 active sensors (pH, TDS, DS18B20, SHT41 &bull; No turbidity)</div>
+      </div>
+      <div class="pill" id="node-badge">Connecting...</div>
+    </header>
+
+    <section class="banner safe" id="status-banner">
+      <div>
+        <div class="label">Latest Classification</div>
+        <div class="status-title safe-text" id="bacteria-status">--</div>
+        <div class="muted" id="meta-line">Waiting for telemetry...</div>
+      </div>
+      <div>
+        <div class="label">Confidence / LoRa RSSI</div>
+        <div class="value" id="conf-rssi">--</div>
+      </div>
+    </section>
+
+    <section class="grid">
+      <div class="card"><div class="label">pH (SEN0161)</div><div class="value" id="val-ph">--</div></div>
+      <div class="card"><div class="label">TDS</div><div class="value" id="val-tds">-- <span class="unit">ppm</span></div></div>
+      <div class="card"><div class="label">Water Temp (DS18B20)</div><div class="value" id="val-wtemp">-- <span class="unit">&deg;C</span></div></div>
+      <div class="card"><div class="label">Air Temp (SHT41)</div><div class="value" id="val-atemp">-- <span class="unit">&deg;C</span></div></div>
+      <div class="card"><div class="label">Humidity (SHT41)</div><div class="value" id="val-hum">-- <span class="unit">%</span></div></div>
+    </section>
+
+    <div class="actions">
+      <button onclick="simulate('safe')">Simulate Safe Sample</button>
+      <button class="danger" onclick="simulate('unsafe')">Simulate Unsafe Sample</button>
+      <button onclick="refresh()">Refresh</button>
+    </div>
+
+    <section class="two-col">
+      <div class="card">
+        <div class="label" style="margin-bottom: 8px;">Recent Telemetry</div>
+        <table>
+          <thead>
+            <tr><th>Time</th><th>pH</th><th>TDS</th><th>Water &deg;C</th><th>Status</th><th>Conf</th></tr>
+          </thead>
+          <tbody id="history-body"></tbody>
+        </table>
+      </div>
+      <div class="card">
+        <div class="label" style="margin-bottom: 8px;">Safety Alerts (&ge; 80% Unsafe)</div>
+        <div id="alerts-list" class="muted">No unsafe alerts recorded.</div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    async function refresh() {
+      const res = await fetch("/api/telemetry");
+      const data = await res.json();
+      const d = data.latest;
+      if (!d) return;
+
+      const isSafe = d.bacteria_status === "safe";
+      const banner = document.getElementById("status-banner");
+      banner.className = "banner " + (isSafe ? "safe" : "unsafe");
+
+      const statusEl = document.getElementById("bacteria-status");
+      statusEl.textContent = d.bacteria_status;
+      statusEl.className = "status-title " + (isSafe ? "safe-text" : "unsafe-text");
+
+      document.getElementById("node-badge").textContent =
+        (data.online ? "Online" : "Stale") + " \u2022 " + d.device_id;
+      document.getElementById("meta-line").textContent =
+        "Source: " + d.source + " \u2022 Updated " + new Date(d.received_at).toLocaleTimeString();
+      document.getElementById("conf-rssi").textContent =
+        Math.round(d.confidence * 100) + "% / " + d.rssi + " dBm";
+
+      document.getElementById("val-ph").textContent = d.ph.toFixed(2);
+      document.getElementById("val-tds").innerHTML = d.tds_ppm.toFixed(1) + ' <span class="unit">ppm</span>';
+      document.getElementById("val-wtemp").innerHTML = d.water_temp_c.toFixed(1) + ' <span class="unit">&deg;C</span>';
+      document.getElementById("val-atemp").innerHTML = d.air_temp_c.toFixed(1) + ' <span class="unit">&deg;C</span>';
+      document.getElementById("val-hum").innerHTML = d.humidity_pct.toFixed(1) + ' <span class="unit">%</span>';
+
+      const rows = data.history.slice(-10).reverse().map((r) => `
+        <tr>
+          <td>${new Date(r.received_at).toLocaleTimeString()}</td>
+          <td>${r.ph.toFixed(2)}</td>
+          <td>${r.tds_ppm.toFixed(1)}</td>
+          <td>${r.water_temp_c.toFixed(1)}</td>
+          <td class="${r.bacteria_status === "safe" ? "safe-text" : "unsafe-text"}">${r.bacteria_status}</td>
+          <td>${Math.round(r.confidence * 100)}%</td>
+        </tr>`).join("");
+      document.getElementById("history-body").innerHTML = rows;
+
+      const alertsEl = document.getElementById("alerts-list");
+      alertsEl.innerHTML = data.alerts.length
+        ? data.alerts.slice(0, 8).map((a) =>
+            `<div class="alert-item"><strong>${a.device_id}</strong>: ${a.message}<div class="muted">${new Date(a.received_at).toLocaleTimeString()}</div></div>`
+          ).join("")
+        : '<div class="muted">No unsafe alerts recorded.</div>';
+    }
+
+    async function simulate(mode) {
+      await fetch("/api/simulate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ mode }),
+      });
+      await refresh();
+    }
+
+    refresh();
+    setInterval(refresh, 5000);
+  </script>
+</body>
+</html>

@@ -34,3 +34,18 @@ Open Home Assistant at `http://localhost:8123`. The broker is exposed on port 18
 ## Team workflow
 
 Keep firmware payload keys and LoRa settings aligned with the contract in `docs/architecture.md`. Keep credentials and local Home Assistant state out of version control.
+
+## Web dashboard & Render deployment
+
+A zero-dependency Node.js dashboard and telemetry API (`server.js` + `public/index.html`) runs on `PORT` (default `3000`):
+
+```sh
+npm run start
+npm test
+```
+
+- `GET /` — Live water quality dashboard (4 active sensors, no turbidity) with built-in safe/unsafe simulator.
+- `GET /health` — Health check endpoint returning active sensor feature list.
+- `GET /api/telemetry` — Latest reading, rolling history, and unsafe alerts.
+- `POST /api/telemetry` — Ingest JSON telemetry matching the gateway contract.
+

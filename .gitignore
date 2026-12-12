@@ -43,3 +43,7 @@ secrets.yml
 home-assistant/ha-config/
 home-assistant/mosquitto_data/
 home-assistant/mosquitto_log/
+
+# Node.js
+node_modules/
+
