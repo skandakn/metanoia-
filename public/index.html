@@ -3,14 +3,21 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Metanoia — Real-Time Water Safety, Reimagined</title>
+  <title>Metanoia — Real-Time 3D Water Safety &amp; TinyML Monitor</title>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
   <style>
     :root {
       --bg-light: #fbfbfd;
       --bg-alt: #f5f5f7;
       --bg-dark: #000000;
-      --bg-dark-elevated: #111114;
-      --bg-dark-card: #16161a;
+      --bg-dark-card: #141418;
       --ink-dark: #1d1d1f;
       --ink-muted: #6e6e73;
       --ink-light: #f5f5f7;
@@ -18,14 +25,14 @@
       --blue: #0071e3;
       --blue-hover: #0077ed;
       --safe: #30d158;
-      --safe-deep: #15803d;
       --unsafe: #ff453a;
       --amber: #ff9f0a;
       --cyan: #64d2ff;
       --hairline-light: rgba(0, 0, 0, 0.08);
       --hairline-dark: rgba(255, 255, 255, 0.12);
-      --radius-lg: 28px;
-      --radius-md: 20px;
+      --radius-xl: 32px;
+      --radius-lg: 24px;
+      --radius-md: 18px;
       --ease: cubic-bezier(0.28, 0.11, 0.32, 1);
     }
 
@@ -41,7 +48,7 @@
       overflow-x: hidden;
     }
 
-    /* Sticky Frosted Apple-style Navigation */
+    /* Sticky Frosted Glass Nav */
     .nav-wrap {
       position: sticky;
       top: 0;
@@ -52,9 +59,9 @@
       border-bottom: 1px solid var(--hairline-light);
     }
     .nav {
-      max-width: 1120px;
+      max-width: 1180px;
       margin: 0 auto;
-      height: 52px;
+      height: 54px;
       padding: 0 22px;
       display: flex;
       align-items: center;
@@ -66,7 +73,7 @@
       align-items: center;
       gap: 10px;
       font-weight: 600;
-      font-size: 1.1rem;
+      font-size: 1.08rem;
       letter-spacing: -0.02em;
       color: var(--ink-dark);
       text-decoration: none;
@@ -77,11 +84,11 @@
       border-radius: 50%;
       background: var(--safe);
       box-shadow: 0 0 0 4px rgba(48, 209, 88, 0.18);
-      transition: background 0.3s var(--ease), box-shadow 0.3s var(--ease);
+      transition: background 0.35s var(--ease), box-shadow 0.35s var(--ease);
     }
     .brand-dot.unsafe {
       background: var(--unsafe);
-      box-shadow: 0 0 0 4px rgba(255, 69, 58, 0.22);
+      box-shadow: 0 0 0 4px rgba(255, 69, 58, 0.24);
     }
     .nav-links {
       display: flex;
@@ -104,7 +111,7 @@
     .pill-status {
       font-size: 0.74rem;
       font-weight: 500;
-      padding: 5px 11px;
+      padding: 5px 12px;
       border-radius: 999px;
       background: rgba(0, 0, 0, 0.05);
       color: var(--ink-dark);
@@ -115,7 +122,7 @@
       color: #fff;
       border: none;
       border-radius: 999px;
-      padding: 7px 15px;
+      padding: 8px 16px;
       font-size: 0.78rem;
       font-weight: 500;
       cursor: pointer;
@@ -127,24 +134,21 @@
     }
     .btn-primary:hover { background: var(--blue-hover); }
     .btn-primary:active { transform: scale(0.98); }
+    @media (max-width: 820px) { .nav-links { display: none; } }
 
-    @media (max-width: 760px) {
-      .nav-links { display: none; }
-    }
-
-    /* Hero Stage (Apple Watch Showcase Aesthetic) */
+    /* Hero Stage */
     .hero {
-      background: radial-gradient(1200px 580px at 50% 10%, #ffffff 0%, #f5f5f7 68%, #ebebf0 100%);
-      padding: 68px 22px 76px;
+      background: radial-gradient(1200px 640px at 50% 8%, #ffffff 0%, #f5f5f7 68%, #e9e9ef 100%);
+      padding: 56px 22px 76px;
       text-align: center;
       border-bottom: 1px solid var(--hairline-light);
     }
     .hero-inner {
-      max-width: 980px;
+      max-width: 1120px;
       margin: 0 auto;
     }
     .eyebrow {
-      font-size: 0.92rem;
+      font-size: 0.9rem;
       font-weight: 600;
       letter-spacing: -0.01em;
       color: var(--ink-muted);
@@ -153,97 +157,203 @@
     .eyebrow span { color: var(--blue); }
     .hero h1 {
       margin: 0 auto;
-      max-width: 780px;
-      font-size: clamp(2.5rem, 6.2vw, 4.75rem);
+      max-width: 820px;
+      font-size: clamp(2.5rem, 6vw, 4.6rem);
       line-height: 1.04;
       letter-spacing: -0.038em;
       font-weight: 700;
       color: var(--ink-dark);
     }
     .hero-sub {
-      margin: 18px auto 30px;
-      max-width: 640px;
-      font-size: clamp(1.05rem, 2vw, 1.32rem);
-      line-height: 1.42;
-      font-weight: 400;
+      margin: 16px auto 28px;
+      max-width: 660px;
+      font-size: clamp(1.02rem, 1.9vw, 1.28rem);
+      line-height: 1.44;
       color: var(--ink-muted);
-      letter-spacing: -0.014em;
+      letter-spacing: -0.012em;
     }
     .hero-ctas {
       display: flex;
       flex-wrap: wrap;
       justify-content: center;
-      gap: 14px;
-      margin-bottom: 48px;
+      gap: 12px;
+      margin-bottom: 40px;
     }
     .btn-lg {
       padding: 12px 24px;
-      font-size: 0.96rem;
+      font-size: 0.94rem;
       font-weight: 500;
     }
     .btn-secondary {
-      background: transparent;
+      background: rgba(255, 255, 255, 0.7);
       color: var(--blue);
-      border: 1px solid var(--blue);
+      border: 1px solid rgba(0, 113, 227, 0.45);
       border-radius: 999px;
       padding: 11px 22px;
-      font-size: 0.96rem;
+      font-size: 0.94rem;
       font-weight: 500;
       cursor: pointer;
       text-decoration: none;
-      transition: background 0.2s, color 0.2s;
+      transition: background 0.2s, border-color 0.2s;
     }
     .btn-secondary:hover {
       background: rgba(0, 113, 227, 0.08);
+      border-color: var(--blue);
     }
 
-    /* Watch-Face Activity Rings Centerpiece */
-    .watch-stage {
-      max-width: 820px;
-      margin: 0 auto;
-      background: #0a0a0c;
+    /* Interactive 3D Buoy + Watch-Ring Split Stage */
+    .stage-shell {
+      background: linear-gradient(145deg, #0b0d13 0%, #06070a 60%, #0f1726 100%);
       color: var(--ink-light);
-      border-radius: 36px;
-      padding: 34px;
-      display: grid;
-      grid-template-columns: 280px 1fr;
-      align-items: center;
-      gap: 36px;
-      box-shadow: 0 32px 72px rgba(0, 0, 0, 0.16), 0 4px 18px rgba(0, 0, 0, 0.08);
+      border-radius: var(--radius-xl);
+      padding: 24px;
+      box-shadow: 0 36px 84px rgba(0, 0, 0, 0.22), 0 4px 18px rgba(0, 0, 0, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.08);
       text-align: left;
-      position: relative;
-      overflow: hidden;
     }
-    .watch-stage::before {
-      content: "";
+    .stage-grid {
+      display: grid;
+      grid-template-columns: 1.25fr 0.95fr;
+      gap: 24px;
+      align-items: stretch;
+    }
+    @media (max-width: 940px) {
+      .stage-grid { grid-template-columns: 1fr; }
+    }
+
+    /* 3D Canvas Container */
+    .canvas-card {
+      position: relative;
+      border-radius: 24px;
+      overflow: hidden;
+      min-height: 440px;
+      background: radial-gradient(circle at 50% 35%, #16243b 0%, #090d16 70%, #050608 100%);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    #buoy-3d-canvas {
+      width: 100%;
+      height: 100%;
+      min-height: 440px;
+      display: block;
+      cursor: grab;
+      touch-action: none;
+    }
+    #buoy-3d-canvas:active { cursor: grabbing; }
+
+    .canvas-hud-top {
       position: absolute;
-      inset: -40% -20% auto auto;
-      width: 420px;
-      height: 420px;
-      background: radial-gradient(circle, rgba(0, 113, 227, 0.22) 0%, transparent 68%);
+      top: 14px;
+      left: 14px;
+      right: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
       pointer-events: none;
+    }
+    .hud-chip {
+      pointer-events: auto;
+      background: rgba(12, 16, 24, 0.72);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: var(--ink-light);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .seg-bar {
+      position: absolute;
+      bottom: 14px;
+      left: 14px;
+      right: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px;
+      pointer-events: none;
+    }
+    .seg-btn {
+      pointer-events: auto;
+      background: rgba(12, 16, 24, 0.78);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      color: var(--ink-light-muted);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 999px;
+      padding: 7px 13px;
+      font-size: 0.74rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s var(--ease);
+    }
+    .seg-btn:hover { color: #fff; border-color: rgba(255, 255, 255, 0.32); }
+    .seg-btn.active {
+      background: #ffffff;
+      color: #1d1d1f;
+      border-color: #ffffff;
+      font-weight: 600;
+    }
+
+    .callout-float {
+      position: absolute;
+      top: 56px;
+      left: 14px;
+      max-width: 255px;
+      background: rgba(14, 18, 28, 0.82);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 16px;
+      padding: 12px 14px;
+      pointer-events: none;
+      transition: opacity 0.25s var(--ease);
+    }
+    .callout-title {
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--cyan);
+      margin-bottom: 3px;
+    }
+    .callout-body {
+      font-size: 0.76rem;
+      color: var(--ink-light-muted);
+      line-height: 1.38;
+    }
+
+    /* Right Panel: Apple Watch Dial + Live Metrics */
+    .watch-panel {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 20px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 24px;
+      padding: 24px;
     }
     .dial-wrap {
       position: relative;
-      width: 260px;
-      height: 260px;
+      width: 224px;
+      height: 224px;
       margin: 0 auto;
       display: grid;
       place-items: center;
     }
     .dial-svg {
-      width: 260px;
-      height: 260px;
+      width: 224px;
+      height: 224px;
       transform: rotate(-90deg);
     }
-    .ring-track {
-      fill: none;
-      stroke-width: 14;
-      opacity: 0.18;
-    }
+    .ring-track { fill: none; stroke-width: 13; opacity: 0.18; }
     .ring-fill {
       fill: none;
-      stroke-width: 14;
+      stroke-width: 13;
       stroke-linecap: round;
       transition: stroke-dashoffset 0.8s var(--ease), stroke 0.4s var(--ease);
     }
@@ -256,40 +366,35 @@
       gap: 2px;
     }
     .dial-kicker {
-      font-size: 0.68rem;
+      font-size: 0.64rem;
       text-transform: uppercase;
       letter-spacing: 0.12em;
       color: var(--ink-light-muted);
     }
     .dial-status {
-      font-size: 2.05rem;
+      font-size: 1.9rem;
       font-weight: 700;
       letter-spacing: -0.03em;
       text-transform: uppercase;
       color: var(--safe);
     }
     .dial-status.unsafe { color: var(--unsafe); }
-    .dial-conf {
-      font-size: 0.86rem;
-      font-weight: 500;
-      color: var(--ink-light-muted);
-    }
+    .dial-conf { font-size: 0.82rem; color: var(--ink-light-muted); font-weight: 500; }
 
-    .watch-summary h2 {
-      margin: 0 0 8px;
-      font-size: 1.65rem;
-      letter-spacing: -0.025em;
+    .watch-headline {
+      margin: 0;
+      font-size: 1.38rem;
+      letter-spacing: -0.02em;
       font-weight: 600;
+      text-align: center;
     }
     .watch-meta {
+      text-align: center;
       color: var(--ink-light-muted);
-      font-size: 0.88rem;
-      margin-bottom: 20px;
+      font-size: 0.82rem;
+      margin-top: 4px;
     }
-    .ring-legend {
-      display: grid;
-      gap: 12px;
-    }
+    .ring-legend { display: grid; gap: 10px; }
     .legend-row {
       display: flex;
       align-items: center;
@@ -302,42 +407,17 @@
     .legend-left {
       display: flex;
       align-items: center;
-      gap: 10px;
-      font-size: 0.9rem;
+      gap: 9px;
+      font-size: 0.86rem;
       font-weight: 500;
     }
-    .swatch {
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
-    }
-    .legend-val {
-      font-variant-numeric: tabular-nums;
-      font-weight: 600;
-      font-size: 0.96rem;
-    }
+    .swatch { width: 10px; height: 10px; border-radius: 50%; }
+    .legend-val { font-variant-numeric: tabular-nums; font-weight: 600; font-size: 0.92rem; }
 
-    @media (max-width: 780px) {
-      .watch-stage {
-        grid-template-columns: 1fr;
-        padding: 26px 20px;
-        text-align: center;
-      }
-      .legend-row { text-align: left; }
-    }
-
-    /* Editorial Section Shared */
-    .section {
-      padding: 84px 22px;
-    }
-    .container {
-      max-width: 1120px;
-      margin: 0 auto;
-    }
-    .section-head {
-      max-width: 680px;
-      margin-bottom: 42px;
-    }
+    /* Feature Showcase Section */
+    .section { padding: 84px 22px; }
+    .container { max-width: 1180px; margin: 0 auto; }
+    .section-head { max-width: 700px; margin-bottom: 42px; }
     .section-head h2 {
       margin: 0 0 10px;
       font-size: clamp(2rem, 4vw, 3rem);
@@ -347,41 +427,37 @@
     }
     .section-head p {
       margin: 0;
-      font-size: 1.08rem;
+      font-size: 1.06rem;
       color: var(--ink-muted);
       line-height: 1.48;
     }
 
-    /* Apple Feature Cards ("Get to know Metanoia") */
     .cards-grid {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
       gap: 18px;
     }
-    @media (max-width: 960px) {
-      .cards-grid { grid-template-columns: repeat(2, 1fr); }
-    }
-    @media (max-width: 560px) {
-      .cards-grid { grid-template-columns: 1fr; }
-    }
+    @media (max-width: 980px) { .cards-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 560px) { .cards-grid { grid-template-columns: 1fr; } }
+
     .feature-card {
       background: #ffffff;
       border: 1px solid var(--hairline-light);
       border-radius: var(--radius-lg);
-      padding: 26px 24px 28px;
+      padding: 26px 24px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      min-height: 250px;
+      min-height: 245px;
       box-shadow: 0 12px 30px rgba(0, 0, 0, 0.04);
       transition: transform 0.35s var(--ease), box-shadow 0.35s var(--ease);
     }
     .feature-card:hover {
       transform: translateY(-4px);
-      box-shadow: 0 20px 44px rgba(0, 0, 0, 0.08);
+      box-shadow: 0 22px 44px rgba(0, 0, 0, 0.08);
     }
     .card-tag {
-      font-size: 0.74rem;
+      font-size: 0.72rem;
       font-weight: 600;
       text-transform: uppercase;
       letter-spacing: 0.06em;
@@ -390,26 +466,26 @@
     }
     .feature-card h3 {
       margin: 0 0 10px;
-      font-size: 1.32rem;
+      font-size: 1.28rem;
       line-height: 1.18;
       letter-spacing: -0.02em;
     }
     .feature-card p {
       margin: 0;
       color: var(--ink-muted);
-      font-size: 0.92rem;
+      font-size: 0.9rem;
       line-height: 1.48;
     }
     .card-foot {
-      margin-top: 22px;
-      padding-top: 14px;
+      margin-top: 20px;
+      padding-top: 13px;
       border-top: 1px solid var(--hairline-light);
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       font-weight: 600;
       color: var(--ink-dark);
     }
 
-    /* Dark Precision Telemetry Deck (Apple Watch Ultra Inspired) */
+    /* Dark Telemetry & 3D TinyML Space */
     .dark-section {
       background: var(--bg-dark);
       color: var(--ink-light);
@@ -422,12 +498,9 @@
       gap: 14px;
       margin-bottom: 24px;
     }
-    @media (max-width: 1020px) {
-      .metrics-grid { grid-template-columns: repeat(2, 1fr); }
-    }
-    @media (max-width: 520px) {
-      .metrics-grid { grid-template-columns: 1fr; }
-    }
+    @media (max-width: 1020px) { .metrics-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 520px) { .metrics-grid { grid-template-columns: 1fr; } }
+
     .metric-tile {
       background: var(--bg-dark-card);
       border: 1px solid var(--hairline-dark);
@@ -454,47 +527,34 @@
       color: var(--ink-light);
     }
     .metric-val {
-      font-size: 2.1rem;
+      font-size: 2.05rem;
       font-weight: 700;
       letter-spacing: -0.03em;
       font-variant-numeric: tabular-nums;
     }
-    .metric-unit {
-      font-size: 0.92rem;
-      font-weight: 500;
-      color: var(--ink-light-muted);
-    }
+    .metric-unit { font-size: 0.9rem; font-weight: 500; color: var(--ink-light-muted); }
     .range-bar {
       height: 5px;
       border-radius: 999px;
       background: rgba(255, 255, 255, 0.1);
       overflow: hidden;
     }
-    .range-fill {
-      height: 100%;
-      border-radius: 999px;
-      transition: width 0.5s var(--ease);
-    }
-    .sparkline {
-      width: 100%;
-      height: 34px;
-      display: block;
-    }
+    .range-fill { height: 100%; border-radius: 999px; transition: width 0.5s var(--ease); }
+    .sparkline { width: 100%; height: 34px; display: block; }
 
-    /* Interactive Lab + History Split */
-    .deck-grid {
+    .ml-3d-wrap {
       display: grid;
-      grid-template-columns: 1.15fr 1fr;
+      grid-template-columns: 1.05fr 1fr;
       gap: 18px;
+      margin-bottom: 18px;
     }
-    @media (max-width: 900px) {
-      .deck-grid { grid-template-columns: 1fr; }
-    }
+    @media (max-width: 940px) { .ml-3d-wrap { grid-template-columns: 1fr; } }
+
     .panel {
       background: var(--bg-dark-card);
       border: 1px solid var(--hairline-dark);
       border-radius: var(--radius-lg);
-      padding: 26px;
+      padding: 24px;
     }
     .panel-title {
       font-size: 1.15rem;
@@ -504,15 +564,52 @@
     }
     .panel-sub {
       color: var(--ink-light-muted);
-      font-size: 0.86rem;
-      margin: 0 0 20px;
+      font-size: 0.85rem;
+      margin: 0 0 18px;
+      line-height: 1.45;
     }
 
+    .ml-canvas-box {
+      position: relative;
+      height: 330px;
+      border-radius: 18px;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 45%, #111b2e 0%, #090b10 80%);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    #ml-3d-canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: grab;
+      touch-action: none;
+    }
+    #ml-3d-canvas:active { cursor: grabbing; }
+    .ml-legend {
+      position: absolute;
+      bottom: 10px;
+      left: 10px;
+      right: 10px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: space-between;
+      font-size: 0.72rem;
+      color: var(--ink-light-muted);
+      background: rgba(10, 12, 18, 0.72);
+      backdrop-filter: blur(10px);
+      padding: 7px 12px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      pointer-events: none;
+    }
+
+    /* Lab & History */
     .preset-row {
       display: flex;
       flex-wrap: wrap;
       gap: 10px;
-      margin-bottom: 20px;
+      margin-bottom: 18px;
     }
     .btn-ghost {
       background: rgba(255, 255, 255, 0.07);
@@ -527,36 +624,21 @@
     }
     .btn-ghost:hover {
       background: rgba(255, 255, 255, 0.13);
-      border-color: rgba(255, 255, 255, 0.28);
+      border-color: rgba(255, 255, 255, 0.3);
     }
-    .btn-ghost.danger:hover {
-      border-color: var(--unsafe);
-      color: #ffd5d2;
-    }
+    .btn-ghost.danger:hover { border-color: var(--unsafe); color: #ffd5d2; }
 
-    .sliders {
-      display: grid;
-      gap: 14px;
-      margin-bottom: 20px;
-    }
+    .sliders { display: grid; gap: 13px; margin-bottom: 18px; }
     .slider-row {
       display: grid;
-      grid-template-columns: 140px 1fr 68px;
+      grid-template-columns: 138px 1fr 64px;
       align-items: center;
       gap: 12px;
       font-size: 0.84rem;
     }
     .slider-row label { color: var(--ink-light-muted); }
-    .slider-row output {
-      text-align: right;
-      font-variant-numeric: tabular-nums;
-      font-weight: 600;
-    }
-    input[type="range"] {
-      width: 100%;
-      accent-color: var(--blue);
-      cursor: pointer;
-    }
+    .slider-row output { text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; }
+    input[type="range"] { width: 100%; accent-color: var(--blue); cursor: pointer; }
 
     table {
       width: 100%;
@@ -572,7 +654,7 @@
     th {
       color: var(--ink-light-muted);
       font-weight: 500;
-      font-size: 0.76rem;
+      font-size: 0.74rem;
       text-transform: uppercase;
       letter-spacing: 0.04em;
     }
@@ -590,13 +672,35 @@
       align-items: baseline;
       gap: 10px;
       padding: 8px 0;
-      font-size: 0.83rem;
+      font-size: 0.82rem;
       border-bottom: 1px solid rgba(255, 255, 255, 0.06);
     }
     .alert-row strong { color: var(--unsafe); }
-    .alert-time { color: var(--ink-light-muted); font-size: 0.76rem; white-space: nowrap; }
+    .alert-time { color: var(--ink-light-muted); font-size: 0.75rem; white-space: nowrap; }
 
-    /* Footer */
+    /* Toast notification */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 200;
+      background: rgba(20, 22, 28, 0.9);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 500;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: 0 14px 30px rgba(0, 0, 0, 0.28);
+      opacity: 0;
+      transform: translateY(10px);
+      transition: opacity 0.25s var(--ease), transform 0.25s var(--ease);
+      pointer-events: none;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
     footer {
       background: var(--bg-alt);
       color: var(--ink-muted);
@@ -605,22 +709,20 @@
       border-top: 1px solid var(--hairline-light);
     }
     .foot-inner {
-      max-width: 1120px;
+      max-width: 1180px;
       margin: 0 auto;
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
       gap: 12px;
     }
+
     .reveal {
       opacity: 0;
-      transform: translateY(18px);
+      transform: translateY(16px);
       transition: opacity 0.7s var(--ease), transform 0.7s var(--ease);
     }
-    .reveal.visible {
-      opacity: 1;
-      transform: translateY(0);
-    }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
   </style>
 </head>
 <body>
@@ -631,69 +733,91 @@
         <span>Metanoia</span>
       </a>
       <div class="nav-links">
-        <a href="#overview">Overview</a>
-        <a href="#sensors">Sensors</a>
-        <a href="#telemetry">Live Telemetry</a>
-        <a href="#lab">Sensor Lab</a>
+        <a href="#overview">3D Buoy</a>
+        <a href="#sensors">Architecture</a>
+        <a href="#telemetry">Telemetry</a>
+        <a href="#lab">3D ML &amp; Lab</a>
       </div>
       <div class="nav-actions">
         <span class="pill-status" id="nav-status">Connecting...</span>
-        <a class="btn-primary" href="#lab">Test Sample</a>
+        <a class="btn-primary" href="#lab">Sensor Lab</a>
       </div>
     </nav>
   </div>
 
   <header class="hero" id="top">
     <div class="hero-inner">
-      <div class="eyebrow">Metanoia Node 01 &bull; <span>ESP32-S3 TinyML + LoRa 433 MHz</span></div>
+      <div class="eyebrow">Metanoia Node 01 &bull; <span>ESP32-S3 TinyML &bull; Three.js Digital Twin</span></div>
       <h1>Know the water.<br />Before you dive in.</h1>
       <p class="hero-sub">
-        Real-time Enterococci water safety classification using four-sensor fusion
-        (pH, TDS, water temperature, ambient climate) with on-device TinyML inference—engineered without turbidity.
+        Explore our live 3D smart-buoy twin powered by four-sensor fusion
+        (pH, TDS, water temperature, ambient climate) and on-device TinyML—engineered without turbidity.
       </p>
       <div class="hero-ctas">
-        <a class="btn-primary btn-lg" href="#telemetry">Inspect Live Readings</a>
+        <a class="btn-primary btn-lg" href="#telemetry">Inspect Live Telemetry</a>
         <button class="btn-secondary" onclick="simulate('safe')">Simulate Safe Sample</button>
+        <button class="btn-secondary" onclick="simulate('unsafe')">Simulate Unsafe Alert</button>
       </div>
 
-      <div class="watch-stage" id="overview">
-        <div class="dial-wrap" aria-label="Water Safety Activity Rings">
-          <svg class="dial-svg" viewBox="0 0 260 260">
-            <!-- Outer Ring: pH Health -->
-            <circle class="ring-track" cx="130" cy="130" r="110" stroke="#30d158" />
-            <circle class="ring-fill" id="ring-ph" cx="130" cy="130" r="110" stroke="#30d158"
-                    stroke-dasharray="691.15" stroke-dashoffset="120" />
-            <!-- Middle Ring: TDS Purity -->
-            <circle class="ring-track" cx="130" cy="130" r="88" stroke="#64d2ff" />
-            <circle class="ring-fill" id="ring-tds" cx="130" cy="130" r="88" stroke="#64d2ff"
-                    stroke-dasharray="552.92" stroke-dashoffset="150" />
-            <!-- Inner Ring: Model Confidence -->
-            <circle class="ring-track" cx="130" cy="130" r="66" stroke="#ff9f0a" />
-            <circle class="ring-fill" id="ring-conf" cx="130" cy="130" r="66" stroke="#ff9f0a"
-                    stroke-dasharray="414.69" stroke-dashoffset="40" />
-          </svg>
-          <div class="dial-center">
-            <span class="dial-kicker">Classification</span>
-            <span class="dial-status" id="dial-status">SAFE</span>
-            <span class="dial-conf" id="dial-conf">96% confidence</span>
+      <div class="stage-shell" id="overview">
+        <div class="stage-grid">
+          <div class="canvas-card">
+            <canvas id="buoy-3d-canvas" aria-label="Interactive 3D Metanoia Buoy"></canvas>
+            <div class="canvas-hud-top">
+              <span class="hud-chip">3D Digital Twin &bull; Drag to orbit, scroll to zoom</span>
+              <span class="hud-chip" id="hud-lora">LoRa 433 MHz &bull; Sync 0x12</span>
+            </div>
+            <div class="callout-float" id="buoy-callout">
+              <div class="callout-title" id="callout-title">Full Smart Buoy Assembly</div>
+              <div class="callout-body" id="callout-body">
+                ESP32-S3 + RA-02 LoRa top deck above refractive water surface with 4 active sensor probes (SEN0189 turbidity excluded).
+              </div>
+            </div>
+            <div class="seg-bar">
+              <button class="seg-btn active" data-view="full" onclick="setBuoyView('full', this)">Full Buoy</button>
+              <button class="seg-btn" data-view="lora" onclick="setBuoyView('lora', this)">RA-02 LoRa</button>
+              <button class="seg-btn" data-view="probes" onclick="setBuoyView('probes', this)">Submerged Probes</button>
+              <button class="seg-btn" data-view="exploded" onclick="setBuoyView('exploded', this)">Exploded View</button>
+            </div>
           </div>
-        </div>
 
-        <div class="watch-summary">
-          <h2 id="hero-headline">Water quality looks clear.</h2>
-          <div class="watch-meta" id="hero-meta">Waiting for telemetry from metanoia-node-01...</div>
-          <div class="ring-legend">
-            <div class="legend-row">
-              <div class="legend-left"><span class="swatch" style="background:#30d158"></span>Acidity Balance (pH)</div>
-              <div class="legend-val" id="leg-ph">7.12 pH</div>
+          <div class="watch-panel">
+            <div>
+              <div class="dial-wrap" aria-label="Water Safety Activity Rings">
+                <svg class="dial-svg" viewBox="0 0 260 260">
+                  <circle class="ring-track" cx="130" cy="130" r="110" stroke="#30d158" />
+                  <circle class="ring-fill" id="ring-ph" cx="130" cy="130" r="110" stroke="#30d158"
+                          stroke-dasharray="691.15" stroke-dashoffset="120" />
+                  <circle class="ring-track" cx="130" cy="130" r="88" stroke="#64d2ff" />
+                  <circle class="ring-fill" id="ring-tds" cx="130" cy="130" r="88" stroke="#64d2ff"
+                          stroke-dasharray="552.92" stroke-dashoffset="150" />
+                  <circle class="ring-track" cx="130" cy="130" r="66" stroke="#ff9f0a" />
+                  <circle class="ring-fill" id="ring-conf" cx="130" cy="130" r="66" stroke="#ff9f0a"
+                          stroke-dasharray="414.69" stroke-dashoffset="40" />
+                </svg>
+                <div class="dial-center">
+                  <span class="dial-kicker">Classification</span>
+                  <span class="dial-status" id="dial-status">SAFE</span>
+                  <span class="dial-conf" id="dial-conf">96% confidence</span>
+                </div>
+              </div>
+              <h2 class="watch-headline" id="hero-headline">Water quality looks clear.</h2>
+              <div class="watch-meta" id="hero-meta">Waiting for telemetry from metanoia-node-01...</div>
             </div>
-            <div class="legend-row">
-              <div class="legend-left"><span class="swatch" style="background:#64d2ff"></span>Dissolved Solids (TDS)</div>
-              <div class="legend-val" id="leg-tds">340.5 ppm</div>
-            </div>
-            <div class="legend-row">
-              <div class="legend-left"><span class="swatch" style="background:#ff9f0a"></span>TinyML Confidence &bull; LoRa RSSI</div>
-              <div class="legend-val" id="leg-conf">96% &bull; -68 dBm</div>
+
+            <div class="ring-legend">
+              <div class="legend-row">
+                <div class="legend-left"><span class="swatch" style="background:#30d158"></span>Acidity Balance (pH)</div>
+                <div class="legend-val" id="leg-ph">7.12 pH</div>
+              </div>
+              <div class="legend-row">
+                <div class="legend-left"><span class="swatch" style="background:#64d2ff"></span>Dissolved Solids (TDS)</div>
+                <div class="legend-val" id="leg-tds">340.5 ppm</div>
+              </div>
+              <div class="legend-row">
+                <div class="legend-left"><span class="swatch" style="background:#ff9f0a"></span>Confidence &bull; LoRa RSSI</div>
+                <div class="legend-val" id="leg-conf">96% &bull; -68 dBm</div>
+              </div>
             </div>
           </div>
         </div>
@@ -751,20 +875,20 @@
   <section class="section dark-section" id="telemetry">
     <div class="container">
       <div class="section-head reveal">
-        <h2>Live Telemetry. Precision at a glance.</h2>
-        <p>Every incoming sample from the gateway or simulator updates the five active feature tiles and rolling history below.</p>
+        <h2>Live Telemetry &amp; 3D Decision Space.</h2>
+        <p>Every incoming sample updates the five active sensor tiles, trend sparklines, and the live 3D TinyML classification manifold.</p>
       </div>
 
       <div class="metrics-grid">
         <div class="metric-tile reveal">
-          <div class="metric-top"><span>pH (SEN0161)</span><span class="metric-chip">6.5–8.5</span></div>
+          <div class="metric-top"><span>pH (SEN0161)</span><span class="metric-chip">GPIO2</span></div>
           <div class="metric-val" id="m-ph">7.12</div>
           <div class="range-bar"><div class="range-fill" id="bar-ph" style="width:52%;background:#30d158"></div></div>
           <svg class="sparkline" id="spark-ph" viewBox="0 0 160 34" preserveAspectRatio="none"></svg>
         </div>
 
         <div class="metric-tile reveal">
-          <div class="metric-top"><span>TDS</span><span class="metric-chip">ppm</span></div>
+          <div class="metric-top"><span>TDS</span><span class="metric-chip">GPIO5</span></div>
           <div class="metric-val"><span id="m-tds">340.5</span> <span class="metric-unit">ppm</span></div>
           <div class="range-bar"><div class="range-fill" id="bar-tds" style="width:34%;background:#64d2ff"></div></div>
           <svg class="sparkline" id="spark-tds" viewBox="0 0 160 34" preserveAspectRatio="none"></svg>
@@ -792,10 +916,23 @@
         </div>
       </div>
 
-      <div class="deck-grid" id="lab">
+      <div class="ml-3d-wrap" id="lab">
+        <div class="panel reveal">
+          <h3 class="panel-title">3D Feature Space (pH &times; TDS &times; Water Temp)</h3>
+          <p class="panel-sub">Watch the live telemetry beacon move across safe (emerald) and elevated-risk (coral) water clusters in 3D space.</p>
+          <div class="ml-canvas-box">
+            <canvas id="ml-3d-canvas" aria-label="3D TinyML Feature Space"></canvas>
+            <div class="ml-legend">
+              <span><strong style="color:#30d158">&#9679;</strong> Safe Zone</span>
+              <span><strong style="color:#ff453a">&#9679;</strong> Unsafe Risk</span>
+              <span><strong style="color:#64d2ff">&#9670;</strong> Live Node Reading</span>
+            </div>
+          </div>
+        </div>
+
         <div class="panel reveal">
           <h3 class="panel-title">Interactive Sensor Lab</h3>
-          <p class="panel-sub">Adjust the 5 sensor channels or run a quick preset to test TinyML classification through <code>POST /api/telemetry</code>.</p>
+          <p class="panel-sub">Adjust the 5 sensor channels or run a preset to update both 3D scenes via <code>POST /api/telemetry</code>.</p>
 
           <div class="preset-row">
             <button class="btn-ghost" onclick="simulate('safe')">Simulate Safe Water</button>
@@ -833,22 +970,20 @@
 
           <button class="btn-primary btn-lg" onclick="submitCustomSample()">Send Custom Reading</button>
         </div>
+      </div>
 
-        <div class="panel reveal">
-          <h3 class="panel-title">Recent Packets &amp; Safety Alerts</h3>
-          <p class="panel-sub">Latest readings stored in memory (turbidity excluded).</p>
-
-          <table>
-            <thead>
-              <tr><th>Time</th><th>pH</th><th>TDS</th><th>H2O &deg;C</th><th>Status</th><th>Conf</th></tr>
-            </thead>
-            <tbody id="history-body"></tbody>
-          </table>
-
-          <div class="alerts-box">
-            <div class="panel-sub" style="margin-bottom:8px;font-weight:600;color:#f5f5f7;">Unsafe Alerts (&ge; 80%)</div>
-            <div id="alerts-list" class="panel-sub" style="margin:0;">No unsafe alerts recorded.</div>
-          </div>
+      <div class="panel reveal">
+        <h3 class="panel-title">Recent Packets &amp; Safety Alerts</h3>
+        <p class="panel-sub">Latest telemetry frames received from node or simulator (turbidity excluded).</p>
+        <table>
+          <thead>
+            <tr><th>Time</th><th>pH</th><th>TDS</th><th>H2O &deg;C</th><th>Air &deg;C</th><th>Humidity</th><th>Status</th><th>Conf</th></tr>
+          </thead>
+          <tbody id="history-body"></tbody>
+        </table>
+        <div class="alerts-box">
+          <div class="panel-sub" style="margin-bottom:8px;font-weight:600;color:#f5f5f7;">Unsafe Alerts (&ge; 80%)</div>
+          <div id="alerts-list" class="panel-sub" style="margin:0;">No unsafe alerts recorded.</div>
         </div>
       </div>
     </div>
@@ -856,12 +991,38 @@
 
   <footer>
     <div class="foot-inner">
-      <span>Metanoia Water Quality Platform &bull; ESP32-S3 + RA-02 LoRa + Edge Impulse</span>
+      <span>Metanoia Water Quality Platform &bull; ESP32-S3 + RA-02 LoRa + Edge Impulse + Three.js</span>
       <span>API: <code>GET /health</code> &bull; <code>GET /api/telemetry</code> &bull; <code>POST /api/telemetry</code></span>
     </div>
   </footer>
 
+  <div class="toast" id="toast">Updated telemetry</div>
+
   <script>
+    const liveState = {
+      latest: {
+        device_id: "metanoia-node-01",
+        ph: 7.12,
+        tds_ppm: 340.5,
+        water_temp_c: 24.8,
+        air_temp_c: 27.3,
+        humidity_pct: 62.1,
+        bacteria_status: "safe",
+        confidence: 0.96,
+        rssi: -68,
+      },
+      viewMode: "full",
+      pulseAge: 0,
+    };
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.remove("show"), 2200);
+    }
+
     function syncSlider(id, val, digits) {
       document.getElementById("out-" + id).textContent = Number(val).toFixed(digits);
     }
@@ -885,12 +1046,42 @@
       svg.innerHTML = `<polyline fill="none" stroke="${color}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" points="${pts}" />`;
     }
 
+    const VIEW_INFO = {
+      full: {
+        title: "Full Smart Buoy Assembly",
+        body: "ESP32-S3 + RA-02 LoRa top deck above refractive water surface with 4 active sensor probes (SEN0189 turbidity excluded).",
+      },
+      lora: {
+        title: "RA-02 LoRa 433 MHz + SHT41 Deck",
+        body: "SPI pins SCK=41, MISO=39, MOSI=40, CS=10, RST=9, DIO0=8 alongside I2C SHT41 climate sensor (SDA=6, SCL=15).",
+      },
+      probes: {
+        title: "Submerged Water Probes (No Turbidity)",
+        body: "SEN0161 pH (GPIO2), TDS probe (GPIO5), and waterproof DS18B20 temperature probe (GPIO7) operating below the waterline.",
+      },
+      exploded: {
+        title: "Exploded Hardware Architecture",
+        body: "Separated view of LoRa antenna, SHT41 dome, ESP32-S3 core ring, float collar, and submerged pH/TDS/DS18B20 probes.",
+      },
+    };
+
+    window.setBuoyView = function setBuoyView(mode, btn) {
+      liveState.viewMode = mode;
+      document.querySelectorAll(".seg-btn").forEach((b) => b.classList.remove("active"));
+      if (btn) btn.classList.add("active");
+      const info = VIEW_INFO[mode] || VIEW_INFO.full;
+      document.getElementById("callout-title").textContent = info.title;
+      document.getElementById("callout-body").textContent = info.body;
+      if (window.__setBuoyCameraView) window.__setBuoyCameraView(mode);
+    };
+
     async function refresh() {
       const res = await fetch("/api/telemetry");
       const data = await res.json();
       const d = data.latest;
       if (!d) return;
 
+      liveState.latest = d;
       const isSafe = d.bacteria_status === "safe";
       const confPct = Math.round(d.confidence * 100);
 
@@ -911,6 +1102,7 @@
       document.getElementById("leg-ph").textContent = `${d.ph.toFixed(2)} pH`;
       document.getElementById("leg-tds").textContent = `${d.tds_ppm.toFixed(1)} ppm`;
       document.getElementById("leg-conf").textContent = `${confPct}% • ${d.rssi} dBm`;
+      document.getElementById("hud-lora").textContent = `LoRa 433 MHz • ${d.rssi} dBm`;
 
       const phHealth = Math.max(0.15, 1 - Math.abs(d.ph - 7.2) / 3.0);
       const tdsPurity = Math.max(0.15, 1 - d.tds_ppm / 1200);
@@ -930,7 +1122,7 @@
       document.getElementById("bar-atemp").style.width = `${Math.min(100, Math.max(8, (d.air_temp_c / 45) * 100))}%`;
       document.getElementById("bar-hum").style.width = `${Math.min(100, Math.max(8, d.humidity_pct))}%`;
 
-      const recent = data.history.slice(-16);
+      const recent = data.history.slice(-18);
       drawSparkline("spark-ph", recent.map((r) => r.ph), "#30d158");
       drawSparkline("spark-tds", recent.map((r) => r.tds_ppm), "#64d2ff");
       drawSparkline("spark-wtemp", recent.map((r) => r.water_temp_c), "#ff9f0a");
@@ -943,6 +1135,8 @@
           <td>${r.ph.toFixed(2)}</td>
           <td>${r.tds_ppm.toFixed(1)}</td>
           <td>${r.water_temp_c.toFixed(1)}</td>
+          <td>${r.air_temp_c.toFixed(1)}</td>
+          <td>${r.humidity_pct.toFixed(1)}%</td>
           <td class="${r.bacteria_status === "safe" ? "badge-safe" : "badge-unsafe"}">${r.bacteria_status}</td>
           <td>${Math.round(r.confidence * 100)}%</td>
         </tr>`).join("");
@@ -955,18 +1149,22 @@
               <span class="alert-time">${new Date(a.received_at).toLocaleTimeString()}</span>
             </div>`).join("")
         : "No unsafe alerts recorded.";
+
+      if (window.__updateThreeTelemetry) window.__updateThreeTelemetry(d);
     }
 
-    async function simulate(mode) {
+    window.simulate = async function simulate(mode) {
       await fetch("/api/simulate", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ mode }),
       });
+      liveState.pulseAge = 0;
       await refresh();
-    }
+      showToast(`Simulated ${mode.toUpperCase()} water packet`);
+    };
 
-    async function submitCustomSample() {
+    window.submitCustomSample = async function submitCustomSample() {
       const payload = {
         device_id: "metanoia-node-01",
         ph: Number(document.getElementById("in-ph").value),
@@ -981,18 +1179,478 @@
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
       });
+      liveState.pulseAge = 0;
       await refresh();
-    }
+      showToast("Custom sensor reading classified");
+    };
 
     const observer = new IntersectionObserver((entries) => {
       for (const entry of entries) {
         if (entry.isIntersecting) entry.target.classList.add("visible");
       }
-    }, { threshold: 0.12 });
+    }, { threshold: 0.1 });
     document.querySelectorAll(".reveal").forEach((el) => observer.observe(el));
 
     refresh();
     setInterval(refresh, 5000);
+    window.__metanoiaState = liveState;
+  </script>
+
+  <script type="module">
+    import * as THREE from "three";
+    import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+
+    // =========================================================================
+    // 1. 3D SMART BUOY HARDWARE DIGITAL TWIN
+    // =========================================================================
+    function initBuoyScene() {
+      const canvas = document.getElementById("buoy-3d-canvas");
+      const container = canvas.parentElement;
+
+      const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      renderer.setSize(container.clientWidth, container.clientHeight, false);
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.15;
+
+      const scene = new THREE.Scene();
+      const camera = new THREE.PerspectiveCamera(40, container.clientWidth / container.clientHeight, 0.1, 60);
+      camera.position.set(3.4, 2.2, 4.1);
+
+      const controls = new OrbitControls(camera, canvas);
+      controls.enableDamping = true;
+      controls.dampingFactor = 0.06;
+      controls.enablePan = false;
+      controls.minDistance = 2.2;
+      controls.maxDistance = 7.5;
+      controls.autoRotate = true;
+      controls.autoRotateSpeed = 0.7;
+
+      // Studio Lighting
+      scene.add(new THREE.AmbientLight(0xdbeafe, 0.75));
+      const keyLight = new THREE.DirectionalLight(0xffffff, 2.2);
+      keyLight.position.set(4, 6, 4);
+      scene.add(keyLight);
+
+      const rimLight = new THREE.DirectionalLight(0x38bdf8, 1.4);
+      rimLight.position.set(-5, 2, -4);
+      scene.add(rimLight);
+
+      const underLight = new THREE.PointLight(0x30d158, 1.5, 9);
+      underLight.position.set(0, -1.5, 0);
+      scene.add(underLight);
+
+      // Root Buoy Group (bobs gently on waves)
+      const buoyGroup = new THREE.Group();
+      scene.add(buoyGroup);
+
+      const metalMat = new THREE.MeshStandardMaterial({
+        color: 0xd1d5db,
+        metalness: 0.78,
+        roughness: 0.24,
+      });
+      const darkAnodizedMat = new THREE.MeshStandardMaterial({
+        color: 0x1e2430,
+        metalness: 0.62,
+        roughness: 0.36,
+      });
+      const floatCollarMat = new THREE.MeshStandardMaterial({
+        color: 0xf5f5f7,
+        metalness: 0.25,
+        roughness: 0.35,
+      });
+      const haloMat = new THREE.MeshStandardMaterial({
+        color: 0x30d158,
+        emissive: 0x30d158,
+        emissiveIntensity: 1.6,
+        roughness: 0.2,
+      });
+
+      // Float Collar
+      const collar = new THREE.Mesh(new THREE.TorusGeometry(0.82, 0.24, 24, 64), floatCollarMat);
+      collar.rotation.x = Math.PI / 2;
+      buoyGroup.add(collar);
+
+      // Status Halo Ring
+      const haloRing = new THREE.Mesh(new THREE.TorusGeometry(0.62, 0.035, 16, 64), haloMat);
+      haloRing.rotation.x = Math.PI / 2;
+      haloRing.position.y = 0.26;
+      buoyGroup.add(haloRing);
+
+      // ESP32-S3 Core Housing
+      const coreGroup = new THREE.Group();
+      buoyGroup.add(coreGroup);
+
+      const coreBody = new THREE.Mesh(new THREE.CylinderGeometry(0.56, 0.62, 0.44, 48), darkAnodizedMat);
+      coreBody.position.y = 0.22;
+      coreGroup.add(coreBody);
+
+      // Top Dome + SHT41 Ambient Pod
+      const topDeckGroup = new THREE.Group();
+      buoyGroup.add(topDeckGroup);
+
+      const dome = new THREE.Mesh(new THREE.SphereGeometry(0.54, 48, 24, 0, Math.PI * 2, 0, Math.PI * 0.46), metalMat);
+      dome.position.y = 0.43;
+      topDeckGroup.add(dome);
+
+      const sht41Pod = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.11, 0.13, 0.16, 24),
+        new THREE.MeshStandardMaterial({ color: 0xbf5af2, emissive: 0x5b21b6, emissiveIntensity: 0.4, roughness: 0.3 })
+      );
+      sht41Pod.position.set(-0.26, 0.72, 0.14);
+      topDeckGroup.add(sht41Pod);
+
+      // RA-02 LoRa 433 MHz Antenna
+      const antennaBase = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.07, 0.16, 20), darkAnodizedMat);
+      antennaBase.position.set(0.22, 0.78, -0.08);
+      topDeckGroup.add(antennaBase);
+
+      const antennaMast = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.032, 0.85, 16), darkAnodizedMat);
+      antennaMast.position.set(0.22, 1.24, -0.08);
+      topDeckGroup.add(antennaMast);
+
+      const antennaTip = new THREE.Mesh(new THREE.SphereGeometry(0.036, 16, 16), haloMat);
+      antennaTip.position.set(0.22, 1.67, -0.08);
+      topDeckGroup.add(antennaTip);
+
+      // Animated LoRa RF Pulse Wave
+      const pulseMat = new THREE.MeshBasicMaterial({
+        color: 0x64d2ff,
+        transparent: true,
+        opacity: 0.6,
+        side: THREE.DoubleSide,
+      });
+      const rfPulse = new THREE.Mesh(new THREE.RingGeometry(0.08, 0.13, 40), pulseMat);
+      rfPulse.rotation.x = -Math.PI / 2;
+      rfPulse.position.set(0.22, 1.64, -0.08);
+      topDeckGroup.add(rfPulse);
+
+      // Submerged 3-Probe Array (pH, TDS, DS18B20 — NO Turbidity)
+      const probesGroup = new THREE.Group();
+      buoyGroup.add(probesGroup);
+
+      const bulkhead = new THREE.Mesh(new THREE.CylinderGeometry(0.46, 0.38, 0.18, 36), darkAnodizedMat);
+      bulkhead.position.y = -0.14;
+      probesGroup.add(bulkhead);
+
+      // Probe 1: SEN0161 pH (Green/Glass)
+      const phShaft = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.055, 0.055, 0.92, 20),
+        new THREE.MeshStandardMaterial({ color: 0x30d158, metalness: 0.35, roughness: 0.25 })
+      );
+      phShaft.position.set(-0.22, -0.68, 0.16);
+      probesGroup.add(phShaft);
+
+      const phBulb = new THREE.Mesh(
+        new THREE.SphereGeometry(0.068, 20, 20),
+        new THREE.MeshPhysicalMaterial({ color: 0x86efac, transmission: 0.6, roughness: 0.1, transparent: true, opacity: 0.85 })
+      );
+      phBulb.position.set(-0.22, -1.16, 0.16);
+      probesGroup.add(phBulb);
+
+      // Probe 2: TDS Dual Prongs (Cyan)
+      const tdsCap = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.06, 0.06, 0.72, 20),
+        new THREE.MeshStandardMaterial({ color: 0x64d2ff, metalness: 0.5, roughness: 0.3 })
+      );
+      tdsCap.position.set(0.22, -0.58, 0.14);
+      probesGroup.add(tdsCap);
+
+      for (const offset of [-0.025, 0.025]) {
+        const prong = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.28, 12), metalMat);
+        prong.position.set(0.22 + offset, -1.04, 0.14);
+        probesGroup.add(prong);
+      }
+
+      // Probe 3: DS18B20 Stainless Steel Barrel (Amber tip)
+      const dsShaft = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.82, 20), metalMat);
+      dsShaft.position.set(0.0, -0.64, -0.24);
+      probesGroup.add(dsShaft);
+
+      const dsTip = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.042, 0.042, 0.14, 20),
+        new THREE.MeshStandardMaterial({ color: 0xff9f0a, metalness: 0.65, roughness: 0.25 })
+      );
+      dsTip.position.set(0.0, -1.08, -0.24);
+      probesGroup.add(dsTip);
+
+      // Animated Translucent Ocean Surface
+      const waterGeo = new THREE.PlaneGeometry(11, 11, 48, 48);
+      waterGeo.rotateX(-Math.PI / 2);
+      const waterBasePos = waterGeo.attributes.position.array.slice();
+      const waterMat = new THREE.MeshPhysicalMaterial({
+        color: 0x0ea5e9,
+        roughness: 0.18,
+        metalness: 0.1,
+        transparent: true,
+        opacity: 0.38,
+        side: THREE.DoubleSide,
+      });
+      const waterMesh = new THREE.Mesh(waterGeo, waterMat);
+      waterMesh.position.y = -0.04;
+      scene.add(waterMesh);
+
+      const wireMat = new THREE.MeshBasicMaterial({
+        color: 0x38bdf8,
+        wireframe: true,
+        transparent: true,
+        opacity: 0.14,
+      });
+      const waterWire = new THREE.Mesh(waterGeo, wireMat);
+      waterWire.position.y = -0.035;
+      scene.add(waterWire);
+
+      // Suspended Ocean Micro-Particles
+      const pCount = 180;
+      const pPos = new Float32Array(pCount * 3);
+      for (let i = 0; i < pCount; i++) {
+        pPos[i * 3] = (Math.random() - 0.5) * 7.5;
+        pPos[i * 3 + 1] = -Math.random() * 2.4 - 0.12;
+        pPos[i * 3 + 2] = (Math.random() - 0.5) * 7.5;
+      }
+      const pGeo = new THREE.BufferGeometry();
+      pGeo.setAttribute("position", new THREE.BufferAttribute(pPos, 3));
+      const particles = new THREE.Points(
+        pGeo,
+        new THREE.PointsMaterial({ color: 0x7dd3fc, size: 0.035, transparent: true, opacity: 0.65 })
+      );
+      scene.add(particles);
+
+      // Camera View Presets (lerp only during preset transitions; cancel on user drag/zoom)
+      const camTargetPos = new THREE.Vector3(3.4, 2.2, 4.1);
+      const lookTargetPos = new THREE.Vector3(0, 0.1, 0);
+      let transitionFrames = 0;
+      let explodeTarget = 0;
+      let explodeVal = 0;
+
+      controls.addEventListener("start", () => {
+        transitionFrames = 0;
+      });
+
+      window.__setBuoyCameraView = (mode) => {
+        explodeTarget = mode === "exploded" ? 1 : 0;
+        transitionFrames = 55;
+        if (mode === "lora") {
+          camTargetPos.set(2.2, 2.0, 2.3);
+          lookTargetPos.set(0.1, 0.95, 0);
+        } else if (mode === "probes") {
+          camTargetPos.set(2.4, -0.75, 2.6);
+          lookTargetPos.set(0, -0.75, 0);
+        } else if (mode === "exploded") {
+          camTargetPos.set(3.8, 2.1, 4.4);
+          lookTargetPos.set(0, 0.15, 0);
+        } else {
+          camTargetPos.set(3.4, 2.2, 4.1);
+          lookTargetPos.set(0, 0.1, 0);
+        }
+      };
+
+      // Sync visual colors with live telemetry
+      let targetColor = new THREE.Color(0x30d158);
+      let targetWater = new THREE.Color(0x0ea5e9);
+
+      const prevUpdater = window.__updateThreeTelemetry;
+      window.__updateThreeTelemetry = (d) => {
+        if (prevUpdater) prevUpdater(d);
+        const safe = d.bacteria_status === "safe";
+        targetColor.setHex(safe ? 0x30d158 : 0xff453a);
+        targetWater.setHex(safe ? 0x0ea5e9 : 0xb91c1c);
+      };
+
+      const clock = new THREE.Clock();
+      function animate() {
+        requestAnimationFrame(animate);
+        const t = clock.getElapsedTime();
+
+        // Bobbing & gentle tilt
+        buoyGroup.position.y = Math.sin(t * 1.4) * 0.055;
+        buoyGroup.rotation.z = Math.sin(t * 1.05) * 0.035;
+        buoyGroup.rotation.x = Math.cos(t * 0.9) * 0.025;
+
+        // Smooth Exploded View interpolation
+        explodeVal += (explodeTarget - explodeVal) * 0.08;
+        topDeckGroup.position.y = explodeVal * 0.65;
+        coreGroup.position.y = explodeVal * 0.22;
+        probesGroup.position.y = -explodeVal * 0.45;
+
+        // Smooth camera easing only during preset transitions
+        if (transitionFrames > 0) {
+          camera.position.lerp(camTargetPos, 0.08);
+          controls.target.lerp(lookTargetPos, 0.1);
+          transitionFrames--;
+        }
+        controls.update();
+
+        // Color & RF Pulse animation
+        haloMat.color.lerp(targetColor, 0.08);
+        haloMat.emissive.lerp(targetColor, 0.08);
+        underLight.color.lerp(targetColor, 0.08);
+        waterMat.color.lerp(targetWater, 0.05);
+
+        const pulsePhase = (t * 0.7) % 1;
+        const scale = 1 + pulsePhase * 8;
+        rfPulse.scale.set(scale, scale, 1);
+        pulseMat.opacity = (1 - pulsePhase) * 0.65;
+
+        // Vertex wave animation
+        const pos = waterGeo.attributes.position;
+        for (let i = 0; i < pos.count; i++) {
+          const x = waterBasePos[i * 3];
+          const z = waterBasePos[i * 3 + 2];
+          pos.setY(i, Math.sin(x * 1.2 + t * 1.6) * 0.055 + Math.cos(z * 1.3 + t * 1.3) * 0.045);
+        }
+        pos.needsUpdate = true;
+
+        particles.rotation.y = t * 0.05;
+
+        renderer.render(scene, camera);
+      }
+      animate();
+
+      window.addEventListener("resize", () => {
+        const w = container.clientWidth;
+        const h = container.clientHeight;
+        if (!w || !h) return;
+        camera.aspect = w / h;
+        camera.updateProjectionMatrix();
+        renderer.setSize(w, h, false);
+      });
+    }
+
+    // =========================================================================
+    // 2. 3D TINYML FEATURE SPACE (pH x TDS x Water Temp)
+    // =========================================================================
+    function initMlSpaceScene() {
+      const canvas = document.getElementById("ml-3d-canvas");
+      const container = canvas.parentElement;
+
+      const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      renderer.setSize(container.clientWidth, container.clientHeight, false);
+
+      const scene = new THREE.Scene();
+      const camera = new THREE.PerspectiveCamera(45, container.clientWidth / container.clientHeight, 0.1, 50);
+      camera.position.set(2.9, 2.1, 3.2);
+
+      const controls = new OrbitControls(camera, canvas);
+      controls.enableDamping = true;
+      controls.enablePan = false;
+      controls.autoRotate = true;
+      controls.autoRotateSpeed = 0.85;
+
+      scene.add(new THREE.AmbientLight(0xffffff, 0.9));
+      const pLight = new THREE.PointLight(0x64d2ff, 1.8, 12);
+      pLight.position.set(2, 3, 2);
+      scene.add(pLight);
+
+      // Subtle wireframe bounding cube & floor grid
+      const boxEdges = new THREE.LineSegments(
+        new THREE.EdgesGeometry(new THREE.BoxGeometry(2.2, 2.2, 2.2)),
+        new THREE.LineBasicMaterial({ color: 0x334155, transparent: true, opacity: 0.5 })
+      );
+      scene.add(boxEdges);
+
+      const grid = new THREE.GridHelper(2.2, 6, 0x334155, 0x1e293b);
+      grid.position.y = -1.1;
+      scene.add(grid);
+
+      // Helper mapping [ph, tds_ppm, water_temp_c] -> [-1.0, 1.0]^3
+      function mapFeatureTo3D(ph, tds, temp) {
+        const x = ((ph - 4.5) / (9.5 - 4.5)) * 2 - 1;
+        const y = ((tds - 50) / (1200 - 50)) * 2 - 1;
+        const z = ((temp - 10) / (38 - 10)) * 2 - 1;
+        return new THREE.Vector3(
+          Math.max(-1.05, Math.min(1.05, x)),
+          Math.max(-1.05, Math.min(1.05, y)),
+          Math.max(-1.05, Math.min(1.05, z))
+        );
+      }
+
+      // Reference Safe & Unsafe cluster clouds
+      const safePts = [];
+      for (let i = 0; i < 42; i++) {
+        const v = mapFeatureTo3D(
+          6.85 + Math.sin(i * 1.7) * 0.65,
+          240 + Math.cos(i * 2.3) * 160,
+          20 + Math.sin(i * 0.9) * 5
+        );
+        safePts.push(v.x, v.y, v.z);
+      }
+      const safeGeo = new THREE.BufferGeometry();
+      safeGeo.setAttribute("position", new THREE.Float32BufferAttribute(safePts, 3));
+      scene.add(new THREE.Points(safeGeo, new THREE.PointsMaterial({ color: 0x30d158, size: 0.07, transparent: true, opacity: 0.8 })));
+
+      const unsafePts = [];
+      for (let i = 0; i < 36; i++) {
+        const acidic = i % 2 === 0;
+        const v = mapFeatureTo3D(
+          acidic ? 5.3 + Math.sin(i) * 0.55 : 8.8 + Math.cos(i) * 0.45,
+          760 + Math.sin(i * 1.9) * 320,
+          29.5 + Math.cos(i * 1.1) * 4.5
+        );
+        unsafePts.push(v.x, v.y, v.z);
+      }
+      const unsafeGeo = new THREE.BufferGeometry();
+      unsafeGeo.setAttribute("position", new THREE.Float32BufferAttribute(unsafePts, 3));
+      scene.add(new THREE.Points(unsafeGeo, new THREE.PointsMaterial({ color: 0xff453a, size: 0.075, transparent: true, opacity: 0.85 })));
+
+      // Live Reading Octahedron Beacon + Orbiting Ring
+      const beaconMat = new THREE.MeshStandardMaterial({
+        color: 0x64d2ff,
+        emissive: 0x38bdf8,
+        emissiveIntensity: 1.5,
+        roughness: 0.15,
+      });
+      const beacon = new THREE.Mesh(new THREE.OctahedronGeometry(0.12, 0), beaconMat);
+      scene.add(beacon);
+
+      const beaconRing = new THREE.Mesh(
+        new THREE.TorusGeometry(0.21, 0.015, 12, 36),
+        new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.65 })
+      );
+      scene.add(beaconRing);
+
+      let targetBeaconPos = mapFeatureTo3D(7.12, 340.5, 24.8);
+      const prevUpdater = window.__updateThreeTelemetry;
+      window.__updateThreeTelemetry = (d) => {
+        if (prevUpdater) prevUpdater(d);
+        targetBeaconPos = mapFeatureTo3D(d.ph, d.tds_ppm, d.water_temp_c);
+        beaconMat.emissive.setHex(d.bacteria_status === "safe" ? 0x30d158 : 0xff453a);
+      };
+
+      const clock = new THREE.Clock();
+      function animate() {
+        requestAnimationFrame(animate);
+        const t = clock.getElapsedTime();
+        beacon.position.lerp(targetBeaconPos, 0.08);
+        beacon.rotation.y = t * 1.8;
+        beaconRing.position.copy(beacon.position);
+        beaconRing.rotation.x = t * 1.4;
+        beaconRing.rotation.y = t * 0.9;
+        controls.update();
+        renderer.render(scene, camera);
+      }
+      animate();
+
+      window.addEventListener("resize", () => {
+        const w = container.clientWidth;
+        const h = container.clientHeight;
+        if (!w || !h) return;
+        camera.aspect = w / h;
+        camera.updateProjectionMatrix();
+        renderer.setSize(w, h, false);
+      });
+    }
+
+    try {
+      initBuoyScene();
+      initMlSpaceScene();
+      if (window.__metanoiaState?.latest && window.__updateThreeTelemetry) {
+        window.__updateThreeTelemetry(window.__metanoiaState.latest);
+      }
+    } catch (err) {
+      console.warn("3D scene fallback:", err);
+    }
   </script>
 </body>
 </html>
