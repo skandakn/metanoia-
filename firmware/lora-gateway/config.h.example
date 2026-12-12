@@ -1,0 +1,45 @@
+#pragma once
+
+// ============================================================================
+// Metanoia LoRa-to-MQTT Gateway Configuration Template
+// Copy this file to `config.h` and fill in your local credentials.
+// NEVER commit `config.h` with real secrets to version control.
+// ============================================================================
+
+// ----- Wi-Fi Credentials -----
+#define WIFI_SSID               "YOUR_WIFI_SSID"
+#define WIFI_PASSWORD           "YOUR_WIFI_PASSWORD"
+
+// ----- MQTT Broker Settings -----
+#define MQTT_HOST               "192.168.1.100"
+#define MQTT_PORT               1883
+#define MQTT_USERNAME           ""               // Leave empty for anonymous local broker
+#define MQTT_PASSWORD           ""               // Leave empty for anonymous local broker
+#define MQTT_CLIENT_ID_PREFIX   "metanoia-gw-"
+
+// ----- Device & Topic Settings -----
+// Default node ID used for LWT availability and initial Home Assistant discovery.
+#define DEFAULT_DEVICE_ID       "metanoia-node-01"
+#define MQTT_TOPIC_PREFIX       "metanoia"
+#define HA_DISCOVERY_PREFIX     "homeassistant"
+#define HA_EXPIRE_AFTER_SEC     180
+
+// ----- RA-02 (SX1278) Wiring on ESP32-WROOM-32 -----
+#define LORA_SCK                5
+#define LORA_MISO               19
+#define LORA_MOSI               27
+#define LORA_SS                 18
+#define LORA_RST                14
+#define LORA_DIO0               26
+
+// ----- LoRa Radio Parameters (433 MHz; must match sensor node) -----
+#define RADIO_FREQ              433E6
+#define RADIO_BW                250E3
+#define RADIO_SF                7
+#define RADIO_CR                5
+#define RADIO_SYNC_WORD         0x12
+
+// ----- Reconnect & Hardware Watchdog Tuning -----
+#define WIFI_RETRY_INTERVAL_MS  10000UL
+#define MQTT_RETRY_INTERVAL_MS  5000UL
+#define WDT_TIMEOUT_SEC         30
