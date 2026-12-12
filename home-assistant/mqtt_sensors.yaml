@@ -1,0 +1,75 @@
+# Include under `mqtt: sensor:` in Home Assistant configuration.yaml.
+# The gateway publishes one JSON object per message to the state topic.
+- name: Metanoia pH
+  unique_id: metanoia_node_01_ph
+  state_topic: metanoia/metanoia-node-01/state
+  value_template: "{{ value_json.ph }}"
+  unit_of_measurement: "pH"
+  suggested_display_precision: 2
+  state_class: measurement
+  expire_after: 180
+
+- name: Metanoia TDS
+  unique_id: metanoia_node_01_tds_ppm
+  state_topic: metanoia/metanoia-node-01/state
+  value_template: "{{ value_json.tds_ppm }}"
+  unit_of_measurement: "ppm"
+  suggested_display_precision: 0
+  state_class: measurement
+  expire_after: 180
+
+- name: Metanoia Water Temperature
+  unique_id: metanoia_node_01_water_temp_c
+  state_topic: metanoia/metanoia-node-01/state
+  value_template: "{{ value_json.water_temp_c }}"
+  unit_of_measurement: "°C"
+  device_class: temperature
+  state_class: measurement
+  suggested_display_precision: 1
+  expire_after: 180
+
+- name: Metanoia Air Temperature
+  unique_id: metanoia_node_01_air_temp_c
+  state_topic: metanoia/metanoia-node-01/state
+  value_template: "{{ value_json.air_temp_c }}"
+  unit_of_measurement: "°C"
+  device_class: temperature
+  state_class: measurement
+  suggested_display_precision: 1
+  expire_after: 180
+
+- name: Metanoia Humidity
+  unique_id: metanoia_node_01_humidity_pct
+  state_topic: metanoia/metanoia-node-01/state
+  value_template: "{{ value_json.humidity_pct }}"
+  unit_of_measurement: "%"
+  device_class: humidity
+  state_class: measurement
+  suggested_display_precision: 1
+  expire_after: 180
+
+- name: Metanoia Bacteria Status
+  unique_id: metanoia_node_01_bacteria_status
+  state_topic: metanoia/metanoia-node-01/state
+  value_template: "{{ value_json.bacteria_status | lower }}"
+  icon: mdi:bacteria
+  expire_after: 180
+
+- name: Metanoia Confidence
+  unique_id: metanoia_node_01_confidence
+  state_topic: metanoia/metanoia-node-01/state
+  value_template: "{{ value_json.confidence }}"
+  unit_of_measurement: "%"
+  suggested_display_precision: 1
+  state_class: measurement
+  expire_after: 180
+
+- name: Metanoia LoRa RSSI
+  unique_id: metanoia_node_01_rssi
+  state_topic: metanoia/metanoia-node-01/state
+  value_template: "{{ value_json.rssi }}"
+  unit_of_measurement: "dBm"
+  device_class: signal_strength
+  state_class: measurement
+  suggested_display_precision: 0
+  expire_after: 180

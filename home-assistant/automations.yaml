@@ -1,0 +1,34 @@
+- id: metanoia_unsafe_bacteria_alert
+  alias: Metanoia - Unsafe bacteria classification
+  description: Notify when the node reports unsafe with confidence at or above the threshold.
+  mode: single
+  triggers:
+    - trigger: state
+      entity_id: sensor.metanoia_bacteria_status
+      to: "unsafe"
+  conditions:
+    - condition: numeric_state
+      entity_id: sensor.metanoia_confidence
+      above: 79.999
+  actions:
+    - action: persistent_notification.create
+      data:
+        title: Water safety alert
+        message: >-
+          Node 01 classified the water as unsafe with
+          {{ states('sensor.metanoia_confidence') }}% confidence.
+
+- id: metanoia_node_offline_alert
+  alias: Metanoia - Node offline
+  description: Notify when no state message arrives for 180 seconds.
+  mode: single
+  triggers:
+    - trigger: state
+      entity_id: sensor.metanoia_bacteria_status
+      to: "unavailable"
+  actions:
+    - action: persistent_notification.create
+      data:
+        title: Metanoia node offline
+        message: >-
+          No state update has arrived from metanoia-node-01 for 180 seconds.

@@ -1,0 +1,45 @@
+# PlatformIO / Arduino build outputs
+.pio/
+.pioenvs/
+.piolibdeps/
+build/
+dist/
+*.elf
+*.hex
+*.bin
+*.map
+*.o
+*.a
+*.d
+
+# Arduino IDE local state
+.idea/
+.vscode/arduino.json
+.vscode/arduinoLocalConfig.json
+
+# Python environments, caches, and generated data
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+
+# Secrets and local configuration
+.env
+.env.*
+!.env.example
+secrets.yaml
+secrets.yml
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Local Home Assistant / broker runtime state
+home-assistant/ha-config/
+home-assistant/mosquitto_data/
+home-assistant/mosquitto_log/

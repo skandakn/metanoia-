@@ -1,0 +1,70 @@
+title: Metanoia Water Monitor
+views:
+  - title: Water Monitor
+    path: water-monitor
+    icon: mdi:water-check
+    badges:
+      - entity: sensor.metanoia_bacteria_status
+        name: Bacteria status
+    cards:
+      - type: grid
+        title: Live measurements
+        columns: 2
+        square: false
+        cards:
+          - type: gauge
+            entity: sensor.metanoia_ph
+            name: pH
+            min: 0
+            max: 14
+            severity:
+              red: 0
+              yellow: 6.5
+              green: 7
+          - type: gauge
+            entity: sensor.metanoia_tds
+            name: TDS
+            min: 0
+            max: 2000
+          - type: gauge
+            entity: sensor.metanoia_water_temperature
+            name: Water temperature
+            min: 0
+            max: 40
+          - type: gauge
+            entity: sensor.metanoia_air_temperature
+            name: Air temperature
+            min: -10
+            max: 50
+          - type: gauge
+            entity: sensor.metanoia_humidity
+            name: Ambient humidity
+            min: 0
+            max: 100
+            unit: "%"
+      - type: history-graph
+        title: Recent readings
+        hours_to_show: 24
+        entities:
+          - entity: sensor.metanoia_bacteria_status
+            name: Bacteria status
+          - entity: sensor.metanoia_ph
+            name: pH
+          - entity: sensor.metanoia_tds
+            name: TDS (ppm)
+          - entity: sensor.metanoia_water_temperature
+            name: Water temperature
+          - entity: sensor.metanoia_air_temperature
+            name: Air temperature
+          - entity: sensor.metanoia_humidity
+            name: Humidity
+      - type: entities
+        title: TinyML and LoRa diagnostics
+        show_header_toggle: false
+        entities:
+          - entity: sensor.metanoia_bacteria_status
+            name: Classification
+          - entity: sensor.metanoia_confidence
+            name: Confidence
+          - entity: sensor.metanoia_lora_rssi
+            name: LoRa RSSI
