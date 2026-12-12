@@ -3,130 +3,888 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Metanoia — TinyML Water Quality Monitor</title>
+  <title>Metanoia — Real-Time Water Safety, Reimagined</title>
   <style>
     :root {
-      color-scheme: dark;
-      --bg: #0b1220;
-      --card: #121b2e;
-      --border: #1e2d4a;
-      --text: #e6edf7;
-      --muted: #8ea0bd;
-      --safe: #10b981;
-      --unsafe: #ef4444;
-      --accent: #38bdf8;
+      --bg-light: #fbfbfd;
+      --bg-alt: #f5f5f7;
+      --bg-dark: #000000;
+      --bg-dark-elevated: #111114;
+      --bg-dark-card: #16161a;
+      --ink-dark: #1d1d1f;
+      --ink-muted: #6e6e73;
+      --ink-light: #f5f5f7;
+      --ink-light-muted: #a1a1a6;
+      --blue: #0071e3;
+      --blue-hover: #0077ed;
+      --safe: #30d158;
+      --safe-deep: #15803d;
+      --unsafe: #ff453a;
+      --amber: #ff9f0a;
+      --cyan: #64d2ff;
+      --hairline-light: rgba(0, 0, 0, 0.08);
+      --hairline-dark: rgba(255, 255, 255, 0.12);
+      --radius-lg: 28px;
+      --radius-md: 20px;
+      --ease: cubic-bezier(0.28, 0.11, 0.32, 1);
     }
+
     * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
     body {
       margin: 0;
-      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      line-height: 1.5;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", system-ui, sans-serif;
+      background: var(--bg-light);
+      color: var(--ink-dark);
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+      overflow-x: hidden;
     }
-    .wrap { max-width: 1120px; margin: 0 auto; padding: 24px 16px 48px; }
-    header {
-      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
-      gap: 12px; margin-bottom: 20px;
+
+    /* Sticky Frosted Apple-style Navigation */
+    .nav-wrap {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(251, 251, 253, 0.78);
+      backdrop-filter: saturate(180%) blur(20px);
+      -webkit-backdrop-filter: saturate(180%) blur(20px);
+      border-bottom: 1px solid var(--hairline-light);
     }
-    h1 { margin: 0; font-size: 1.5rem; letter-spacing: -0.02em; }
-    .sub { color: var(--muted); font-size: 0.9rem; margin-top: 4px; }
-    .pill {
-      display: inline-flex; align-items: center; gap: 8px;
-      padding: 6px 12px; border-radius: 999px; font-size: 0.85rem; font-weight: 600;
-      border: 1px solid var(--border); background: var(--card);
+    .nav {
+      max-width: 1120px;
+      margin: 0 auto;
+      height: 52px;
+      padding: 0 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
     }
-    .banner {
-      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
-      gap: 16px; padding: 18px 20px; border-radius: 14px;
-      background: var(--card); border: 1px solid var(--border); margin-bottom: 18px;
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 600;
+      font-size: 1.1rem;
+      letter-spacing: -0.02em;
+      color: var(--ink-dark);
+      text-decoration: none;
     }
-    .banner.safe { border-left: 5px solid var(--safe); }
-    .banner.unsafe { border-left: 5px solid var(--unsafe); }
-    .status-title { font-size: 1.35rem; font-weight: 700; text-transform: uppercase; }
-    .safe-text { color: var(--safe); }
-    .unsafe-text { color: var(--unsafe); }
-    .grid {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
-      gap: 14px; margin-bottom: 20px;
+    .brand-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--safe);
+      box-shadow: 0 0 0 4px rgba(48, 209, 88, 0.18);
+      transition: background 0.3s var(--ease), box-shadow 0.3s var(--ease);
     }
-    .card {
-      background: var(--card); border: 1px solid var(--border);
-      border-radius: 12px; padding: 16px;
+    .brand-dot.unsafe {
+      background: var(--unsafe);
+      box-shadow: 0 0 0 4px rgba(255, 69, 58, 0.22);
     }
-    .label { color: var(--muted); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.04em; }
-    .value { font-size: 1.8rem; font-weight: 700; margin-top: 6px; }
-    .unit { font-size: 0.9rem; color: var(--muted); font-weight: 500; }
-    .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 20px; }
-    button {
-      background: #1a2944; color: var(--text); border: 1px solid var(--border);
-      padding: 9px 14px; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 0.88rem;
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      font-size: 0.78rem;
+      color: var(--ink-muted);
     }
-    button:hover { border-color: var(--accent); }
-    button.danger { border-color: rgba(239, 68, 68, 0.5); }
-    .two-col { display: grid; grid-template-columns: 2fr 1fr; gap: 16px; }
-    @media (max-width: 820px) { .two-col { grid-template-columns: 1fr; } }
-    table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
-    th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--border); }
-    th { color: var(--muted); font-weight: 600; }
-    .alert-item { padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 0.86rem; }
-    .muted { color: var(--muted); }
+    .nav-links a {
+      color: inherit;
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+    .nav-links a:hover { color: var(--ink-dark); }
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .pill-status {
+      font-size: 0.74rem;
+      font-weight: 500;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: rgba(0, 0, 0, 0.05);
+      color: var(--ink-dark);
+      white-space: nowrap;
+    }
+    .btn-primary {
+      background: var(--blue);
+      color: #fff;
+      border: none;
+      border-radius: 999px;
+      padding: 7px 15px;
+      font-size: 0.78rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.2s var(--ease), transform 0.15s var(--ease);
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn-primary:hover { background: var(--blue-hover); }
+    .btn-primary:active { transform: scale(0.98); }
+
+    @media (max-width: 760px) {
+      .nav-links { display: none; }
+    }
+
+    /* Hero Stage (Apple Watch Showcase Aesthetic) */
+    .hero {
+      background: radial-gradient(1200px 580px at 50% 10%, #ffffff 0%, #f5f5f7 68%, #ebebf0 100%);
+      padding: 68px 22px 76px;
+      text-align: center;
+      border-bottom: 1px solid var(--hairline-light);
+    }
+    .hero-inner {
+      max-width: 980px;
+      margin: 0 auto;
+    }
+    .eyebrow {
+      font-size: 0.92rem;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      color: var(--ink-muted);
+      margin-bottom: 10px;
+    }
+    .eyebrow span { color: var(--blue); }
+    .hero h1 {
+      margin: 0 auto;
+      max-width: 780px;
+      font-size: clamp(2.5rem, 6.2vw, 4.75rem);
+      line-height: 1.04;
+      letter-spacing: -0.038em;
+      font-weight: 700;
+      color: var(--ink-dark);
+    }
+    .hero-sub {
+      margin: 18px auto 30px;
+      max-width: 640px;
+      font-size: clamp(1.05rem, 2vw, 1.32rem);
+      line-height: 1.42;
+      font-weight: 400;
+      color: var(--ink-muted);
+      letter-spacing: -0.014em;
+    }
+    .hero-ctas {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 14px;
+      margin-bottom: 48px;
+    }
+    .btn-lg {
+      padding: 12px 24px;
+      font-size: 0.96rem;
+      font-weight: 500;
+    }
+    .btn-secondary {
+      background: transparent;
+      color: var(--blue);
+      border: 1px solid var(--blue);
+      border-radius: 999px;
+      padding: 11px 22px;
+      font-size: 0.96rem;
+      font-weight: 500;
+      cursor: pointer;
+      text-decoration: none;
+      transition: background 0.2s, color 0.2s;
+    }
+    .btn-secondary:hover {
+      background: rgba(0, 113, 227, 0.08);
+    }
+
+    /* Watch-Face Activity Rings Centerpiece */
+    .watch-stage {
+      max-width: 820px;
+      margin: 0 auto;
+      background: #0a0a0c;
+      color: var(--ink-light);
+      border-radius: 36px;
+      padding: 34px;
+      display: grid;
+      grid-template-columns: 280px 1fr;
+      align-items: center;
+      gap: 36px;
+      box-shadow: 0 32px 72px rgba(0, 0, 0, 0.16), 0 4px 18px rgba(0, 0, 0, 0.08);
+      text-align: left;
+      position: relative;
+      overflow: hidden;
+    }
+    .watch-stage::before {
+      content: "";
+      position: absolute;
+      inset: -40% -20% auto auto;
+      width: 420px;
+      height: 420px;
+      background: radial-gradient(circle, rgba(0, 113, 227, 0.22) 0%, transparent 68%);
+      pointer-events: none;
+    }
+    .dial-wrap {
+      position: relative;
+      width: 260px;
+      height: 260px;
+      margin: 0 auto;
+      display: grid;
+      place-items: center;
+    }
+    .dial-svg {
+      width: 260px;
+      height: 260px;
+      transform: rotate(-90deg);
+    }
+    .ring-track {
+      fill: none;
+      stroke-width: 14;
+      opacity: 0.18;
+    }
+    .ring-fill {
+      fill: none;
+      stroke-width: 14;
+      stroke-linecap: round;
+      transition: stroke-dashoffset 0.8s var(--ease), stroke 0.4s var(--ease);
+    }
+    .dial-center {
+      position: absolute;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+    }
+    .dial-kicker {
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--ink-light-muted);
+    }
+    .dial-status {
+      font-size: 2.05rem;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      text-transform: uppercase;
+      color: var(--safe);
+    }
+    .dial-status.unsafe { color: var(--unsafe); }
+    .dial-conf {
+      font-size: 0.86rem;
+      font-weight: 500;
+      color: var(--ink-light-muted);
+    }
+
+    .watch-summary h2 {
+      margin: 0 0 8px;
+      font-size: 1.65rem;
+      letter-spacing: -0.025em;
+      font-weight: 600;
+    }
+    .watch-meta {
+      color: var(--ink-light-muted);
+      font-size: 0.88rem;
+      margin-bottom: 20px;
+    }
+    .ring-legend {
+      display: grid;
+      gap: 12px;
+    }
+    .legend-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 14px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .legend-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.9rem;
+      font-weight: 500;
+    }
+    .swatch {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+    }
+    .legend-val {
+      font-variant-numeric: tabular-nums;
+      font-weight: 600;
+      font-size: 0.96rem;
+    }
+
+    @media (max-width: 780px) {
+      .watch-stage {
+        grid-template-columns: 1fr;
+        padding: 26px 20px;
+        text-align: center;
+      }
+      .legend-row { text-align: left; }
+    }
+
+    /* Editorial Section Shared */
+    .section {
+      padding: 84px 22px;
+    }
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+    }
+    .section-head {
+      max-width: 680px;
+      margin-bottom: 42px;
+    }
+    .section-head h2 {
+      margin: 0 0 10px;
+      font-size: clamp(2rem, 4vw, 3rem);
+      line-height: 1.08;
+      letter-spacing: -0.032em;
+      font-weight: 700;
+    }
+    .section-head p {
+      margin: 0;
+      font-size: 1.08rem;
+      color: var(--ink-muted);
+      line-height: 1.48;
+    }
+
+    /* Apple Feature Cards ("Get to know Metanoia") */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 18px;
+    }
+    @media (max-width: 960px) {
+      .cards-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 560px) {
+      .cards-grid { grid-template-columns: 1fr; }
+    }
+    .feature-card {
+      background: #ffffff;
+      border: 1px solid var(--hairline-light);
+      border-radius: var(--radius-lg);
+      padding: 26px 24px 28px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 250px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.04);
+      transition: transform 0.35s var(--ease), box-shadow 0.35s var(--ease);
+    }
+    .feature-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 20px 44px rgba(0, 0, 0, 0.08);
+    }
+    .card-tag {
+      font-size: 0.74rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--blue);
+      margin-bottom: 10px;
+    }
+    .feature-card h3 {
+      margin: 0 0 10px;
+      font-size: 1.32rem;
+      line-height: 1.18;
+      letter-spacing: -0.02em;
+    }
+    .feature-card p {
+      margin: 0;
+      color: var(--ink-muted);
+      font-size: 0.92rem;
+      line-height: 1.48;
+    }
+    .card-foot {
+      margin-top: 22px;
+      padding-top: 14px;
+      border-top: 1px solid var(--hairline-light);
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--ink-dark);
+    }
+
+    /* Dark Precision Telemetry Deck (Apple Watch Ultra Inspired) */
+    .dark-section {
+      background: var(--bg-dark);
+      color: var(--ink-light);
+    }
+    .dark-section .section-head p { color: var(--ink-light-muted); }
+
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+    @media (max-width: 1020px) {
+      .metrics-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 520px) {
+      .metrics-grid { grid-template-columns: 1fr; }
+    }
+    .metric-tile {
+      background: var(--bg-dark-card);
+      border: 1px solid var(--hairline-dark);
+      border-radius: var(--radius-md);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .metric-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.78rem;
+      color: var(--ink-light-muted);
+      font-weight: 500;
+    }
+    .metric-chip {
+      font-size: 0.68rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--ink-light);
+    }
+    .metric-val {
+      font-size: 2.1rem;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      font-variant-numeric: tabular-nums;
+    }
+    .metric-unit {
+      font-size: 0.92rem;
+      font-weight: 500;
+      color: var(--ink-light-muted);
+    }
+    .range-bar {
+      height: 5px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.1);
+      overflow: hidden;
+    }
+    .range-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.5s var(--ease);
+    }
+    .sparkline {
+      width: 100%;
+      height: 34px;
+      display: block;
+    }
+
+    /* Interactive Lab + History Split */
+    .deck-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 18px;
+    }
+    @media (max-width: 900px) {
+      .deck-grid { grid-template-columns: 1fr; }
+    }
+    .panel {
+      background: var(--bg-dark-card);
+      border: 1px solid var(--hairline-dark);
+      border-radius: var(--radius-lg);
+      padding: 26px;
+    }
+    .panel-title {
+      font-size: 1.15rem;
+      font-weight: 600;
+      letter-spacing: -0.015em;
+      margin: 0 0 6px;
+    }
+    .panel-sub {
+      color: var(--ink-light-muted);
+      font-size: 0.86rem;
+      margin: 0 0 20px;
+    }
+
+    .preset-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+    .btn-ghost {
+      background: rgba(255, 255, 255, 0.07);
+      color: var(--ink-light);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 999px;
+      padding: 8px 15px;
+      font-size: 0.82rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.2s, border-color 0.2s;
+    }
+    .btn-ghost:hover {
+      background: rgba(255, 255, 255, 0.13);
+      border-color: rgba(255, 255, 255, 0.28);
+    }
+    .btn-ghost.danger:hover {
+      border-color: var(--unsafe);
+      color: #ffd5d2;
+    }
+
+    .sliders {
+      display: grid;
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+    .slider-row {
+      display: grid;
+      grid-template-columns: 140px 1fr 68px;
+      align-items: center;
+      gap: 12px;
+      font-size: 0.84rem;
+    }
+    .slider-row label { color: var(--ink-light-muted); }
+    .slider-row output {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+      font-weight: 600;
+    }
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--blue);
+      cursor: pointer;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.84rem;
+      font-variant-numeric: tabular-nums;
+    }
+    th, td {
+      text-align: left;
+      padding: 10px 6px;
+      border-bottom: 1px solid var(--hairline-dark);
+    }
+    th {
+      color: var(--ink-light-muted);
+      font-weight: 500;
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .badge-safe { color: var(--safe); font-weight: 600; }
+    .badge-unsafe { color: var(--unsafe); font-weight: 600; }
+
+    .alerts-box {
+      margin-top: 18px;
+      padding-top: 16px;
+      border-top: 1px solid var(--hairline-dark);
+    }
+    .alert-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 10px;
+      padding: 8px 0;
+      font-size: 0.83rem;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    }
+    .alert-row strong { color: var(--unsafe); }
+    .alert-time { color: var(--ink-light-muted); font-size: 0.76rem; white-space: nowrap; }
+
+    /* Footer */
+    footer {
+      background: var(--bg-alt);
+      color: var(--ink-muted);
+      padding: 36px 22px;
+      font-size: 0.8rem;
+      border-top: 1px solid var(--hairline-light);
+    }
+    .foot-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .reveal {
+      opacity: 0;
+      transform: translateY(18px);
+      transition: opacity 0.7s var(--ease), transform 0.7s var(--ease);
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <header>
-      <div>
-        <h1>Metanoia — Water Bacteria Classification</h1>
-        <div class="sub">ESP32-S3 TinyML + LoRa 433 MHz &bull; 4 active sensors (pH, TDS, DS18B20, SHT41 &bull; No turbidity)</div>
+  <div class="nav-wrap">
+    <nav class="nav">
+      <a class="brand" href="#top">
+        <span class="brand-dot" id="nav-dot"></span>
+        <span>Metanoia</span>
+      </a>
+      <div class="nav-links">
+        <a href="#overview">Overview</a>
+        <a href="#sensors">Sensors</a>
+        <a href="#telemetry">Live Telemetry</a>
+        <a href="#lab">Sensor Lab</a>
       </div>
-      <div class="pill" id="node-badge">Connecting...</div>
-    </header>
-
-    <section class="banner safe" id="status-banner">
-      <div>
-        <div class="label">Latest Classification</div>
-        <div class="status-title safe-text" id="bacteria-status">--</div>
-        <div class="muted" id="meta-line">Waiting for telemetry...</div>
+      <div class="nav-actions">
+        <span class="pill-status" id="nav-status">Connecting...</span>
+        <a class="btn-primary" href="#lab">Test Sample</a>
       </div>
-      <div>
-        <div class="label">Confidence / LoRa RSSI</div>
-        <div class="value" id="conf-rssi">--</div>
-      </div>
-    </section>
-
-    <section class="grid">
-      <div class="card"><div class="label">pH (SEN0161)</div><div class="value" id="val-ph">--</div></div>
-      <div class="card"><div class="label">TDS</div><div class="value" id="val-tds">-- <span class="unit">ppm</span></div></div>
-      <div class="card"><div class="label">Water Temp (DS18B20)</div><div class="value" id="val-wtemp">-- <span class="unit">&deg;C</span></div></div>
-      <div class="card"><div class="label">Air Temp (SHT41)</div><div class="value" id="val-atemp">-- <span class="unit">&deg;C</span></div></div>
-      <div class="card"><div class="label">Humidity (SHT41)</div><div class="value" id="val-hum">-- <span class="unit">%</span></div></div>
-    </section>
-
-    <div class="actions">
-      <button onclick="simulate('safe')">Simulate Safe Sample</button>
-      <button class="danger" onclick="simulate('unsafe')">Simulate Unsafe Sample</button>
-      <button onclick="refresh()">Refresh</button>
-    </div>
-
-    <section class="two-col">
-      <div class="card">
-        <div class="label" style="margin-bottom: 8px;">Recent Telemetry</div>
-        <table>
-          <thead>
-            <tr><th>Time</th><th>pH</th><th>TDS</th><th>Water &deg;C</th><th>Status</th><th>Conf</th></tr>
-          </thead>
-          <tbody id="history-body"></tbody>
-        </table>
-      </div>
-      <div class="card">
-        <div class="label" style="margin-bottom: 8px;">Safety Alerts (&ge; 80% Unsafe)</div>
-        <div id="alerts-list" class="muted">No unsafe alerts recorded.</div>
-      </div>
-    </section>
+    </nav>
   </div>
 
+  <header class="hero" id="top">
+    <div class="hero-inner">
+      <div class="eyebrow">Metanoia Node 01 &bull; <span>ESP32-S3 TinyML + LoRa 433 MHz</span></div>
+      <h1>Know the water.<br />Before you dive in.</h1>
+      <p class="hero-sub">
+        Real-time Enterococci water safety classification using four-sensor fusion
+        (pH, TDS, water temperature, ambient climate) with on-device TinyML inference—engineered without turbidity.
+      </p>
+      <div class="hero-ctas">
+        <a class="btn-primary btn-lg" href="#telemetry">Inspect Live Readings</a>
+        <button class="btn-secondary" onclick="simulate('safe')">Simulate Safe Sample</button>
+      </div>
+
+      <div class="watch-stage" id="overview">
+        <div class="dial-wrap" aria-label="Water Safety Activity Rings">
+          <svg class="dial-svg" viewBox="0 0 260 260">
+            <!-- Outer Ring: pH Health -->
+            <circle class="ring-track" cx="130" cy="130" r="110" stroke="#30d158" />
+            <circle class="ring-fill" id="ring-ph" cx="130" cy="130" r="110" stroke="#30d158"
+                    stroke-dasharray="691.15" stroke-dashoffset="120" />
+            <!-- Middle Ring: TDS Purity -->
+            <circle class="ring-track" cx="130" cy="130" r="88" stroke="#64d2ff" />
+            <circle class="ring-fill" id="ring-tds" cx="130" cy="130" r="88" stroke="#64d2ff"
+                    stroke-dasharray="552.92" stroke-dashoffset="150" />
+            <!-- Inner Ring: Model Confidence -->
+            <circle class="ring-track" cx="130" cy="130" r="66" stroke="#ff9f0a" />
+            <circle class="ring-fill" id="ring-conf" cx="130" cy="130" r="66" stroke="#ff9f0a"
+                    stroke-dasharray="414.69" stroke-dashoffset="40" />
+          </svg>
+          <div class="dial-center">
+            <span class="dial-kicker">Classification</span>
+            <span class="dial-status" id="dial-status">SAFE</span>
+            <span class="dial-conf" id="dial-conf">96% confidence</span>
+          </div>
+        </div>
+
+        <div class="watch-summary">
+          <h2 id="hero-headline">Water quality looks clear.</h2>
+          <div class="watch-meta" id="hero-meta">Waiting for telemetry from metanoia-node-01...</div>
+          <div class="ring-legend">
+            <div class="legend-row">
+              <div class="legend-left"><span class="swatch" style="background:#30d158"></span>Acidity Balance (pH)</div>
+              <div class="legend-val" id="leg-ph">7.12 pH</div>
+            </div>
+            <div class="legend-row">
+              <div class="legend-left"><span class="swatch" style="background:#64d2ff"></span>Dissolved Solids (TDS)</div>
+              <div class="legend-val" id="leg-tds">340.5 ppm</div>
+            </div>
+            <div class="legend-row">
+              <div class="legend-left"><span class="swatch" style="background:#ff9f0a"></span>TinyML Confidence &bull; LoRa RSSI</div>
+              <div class="legend-val" id="leg-conf">96% &bull; -68 dBm</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <section class="section" id="sensors">
+    <div class="container">
+      <div class="section-head reveal">
+        <h2>Get to know Metanoia.</h2>
+        <p>Four calibrated hardware sensors feed a 5-feature TinyML pipeline on the edge, delivering instant swimming safety intelligence over long-range LoRa.</p>
+      </div>
+
+      <div class="cards-grid">
+        <article class="feature-card reveal">
+          <div>
+            <div class="card-tag">4-Sensor Array</div>
+            <h3>Zero turbidity. Full clarity.</h3>
+            <p>Combines SEN0161 pH, temperature-compensated TDS, DS18B20 water temperature, and SHT41 climate data while excluding SEN0189 turbidity.</p>
+          </div>
+          <div class="card-foot">[ph, tds_ppm, water_temp_c, air_temp_c, humidity_pct]</div>
+        </article>
+
+        <article class="feature-card reveal">
+          <div>
+            <div class="card-tag">Edge AI</div>
+            <h3>Five-sample majority vote.</h3>
+            <p>Runs quantized neural inference directly on ESP32-S3 every second with a 5-frame rolling vote to smooth transient sensor noise.</p>
+          </div>
+          <div class="card-foot">Edge Impulse &bull; &lt; 10 ms inference</div>
+        </article>
+
+        <article class="feature-card reveal">
+          <div>
+            <div class="card-tag">LoRa 433 MHz</div>
+            <h3>Built for the shoreline.</h3>
+            <p>RA-02 SX1278 radios bridge offshore readings to an ESP32-WROOM-32 MQTT gateway without cellular or Wi-Fi at the buoy.</p>
+          </div>
+          <div class="card-foot">SF7 &bull; BW 250 kHz &bull; Sync 0x12</div>
+        </article>
+
+        <article class="feature-card reveal">
+          <div>
+            <div class="card-tag">Home Assistant</div>
+            <h3>Instant safety alerts.</h3>
+            <p>Auto-discovers all entities over MQTT and triggers unsafe alerts at &ge; 80% confidence plus 180-second offline monitoring.</p>
+          </div>
+          <div class="card-foot">metanoia/metanoia-node-01/state</div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section dark-section" id="telemetry">
+    <div class="container">
+      <div class="section-head reveal">
+        <h2>Live Telemetry. Precision at a glance.</h2>
+        <p>Every incoming sample from the gateway or simulator updates the five active feature tiles and rolling history below.</p>
+      </div>
+
+      <div class="metrics-grid">
+        <div class="metric-tile reveal">
+          <div class="metric-top"><span>pH (SEN0161)</span><span class="metric-chip">6.5–8.5</span></div>
+          <div class="metric-val" id="m-ph">7.12</div>
+          <div class="range-bar"><div class="range-fill" id="bar-ph" style="width:52%;background:#30d158"></div></div>
+          <svg class="sparkline" id="spark-ph" viewBox="0 0 160 34" preserveAspectRatio="none"></svg>
+        </div>
+
+        <div class="metric-tile reveal">
+          <div class="metric-top"><span>TDS</span><span class="metric-chip">ppm</span></div>
+          <div class="metric-val"><span id="m-tds">340.5</span> <span class="metric-unit">ppm</span></div>
+          <div class="range-bar"><div class="range-fill" id="bar-tds" style="width:34%;background:#64d2ff"></div></div>
+          <svg class="sparkline" id="spark-tds" viewBox="0 0 160 34" preserveAspectRatio="none"></svg>
+        </div>
+
+        <div class="metric-tile reveal">
+          <div class="metric-top"><span>Water Temp</span><span class="metric-chip">DS18B20</span></div>
+          <div class="metric-val"><span id="m-wtemp">24.8</span> <span class="metric-unit">&deg;C</span></div>
+          <div class="range-bar"><div class="range-fill" id="bar-wtemp" style="width:58%;background:#ff9f0a"></div></div>
+          <svg class="sparkline" id="spark-wtemp" viewBox="0 0 160 34" preserveAspectRatio="none"></svg>
+        </div>
+
+        <div class="metric-tile reveal">
+          <div class="metric-top"><span>Air Temp</span><span class="metric-chip">SHT41</span></div>
+          <div class="metric-val"><span id="m-atemp">27.3</span> <span class="metric-unit">&deg;C</span></div>
+          <div class="range-bar"><div class="range-fill" id="bar-atemp" style="width:62%;background:#bf5af2"></div></div>
+          <svg class="sparkline" id="spark-atemp" viewBox="0 0 160 34" preserveAspectRatio="none"></svg>
+        </div>
+
+        <div class="metric-tile reveal">
+          <div class="metric-top"><span>Humidity</span><span class="metric-chip">SHT41</span></div>
+          <div class="metric-val"><span id="m-hum">62.1</span> <span class="metric-unit">%</span></div>
+          <div class="range-bar"><div class="range-fill" id="bar-hum" style="width:62%;background:#0a84ff"></div></div>
+          <svg class="sparkline" id="spark-hum" viewBox="0 0 160 34" preserveAspectRatio="none"></svg>
+        </div>
+      </div>
+
+      <div class="deck-grid" id="lab">
+        <div class="panel reveal">
+          <h3 class="panel-title">Interactive Sensor Lab</h3>
+          <p class="panel-sub">Adjust the 5 sensor channels or run a quick preset to test TinyML classification through <code>POST /api/telemetry</code>.</p>
+
+          <div class="preset-row">
+            <button class="btn-ghost" onclick="simulate('safe')">Simulate Safe Water</button>
+            <button class="btn-ghost danger" onclick="simulate('unsafe')">Simulate Unsafe Water</button>
+            <button class="btn-ghost" onclick="refresh()">Refresh Feed</button>
+          </div>
+
+          <div class="sliders">
+            <div class="slider-row">
+              <label for="in-ph">pH</label>
+              <input id="in-ph" type="range" min="4.5" max="9.5" step="0.05" value="7.12" oninput="syncSlider('ph', this.value, 2)" />
+              <output id="out-ph">7.12</output>
+            </div>
+            <div class="slider-row">
+              <label for="in-tds">TDS (ppm)</label>
+              <input id="in-tds" type="range" min="50" max="1200" step="5" value="340" oninput="syncSlider('tds', this.value, 1)" />
+              <output id="out-tds">340.0</output>
+            </div>
+            <div class="slider-row">
+              <label for="in-wtemp">Water Temp (&deg;C)</label>
+              <input id="in-wtemp" type="range" min="10" max="38" step="0.2" value="24.8" oninput="syncSlider('wtemp', this.value, 1)" />
+              <output id="out-wtemp">24.8</output>
+            </div>
+            <div class="slider-row">
+              <label for="in-atemp">Air Temp (&deg;C)</label>
+              <input id="in-atemp" type="range" min="10" max="42" step="0.2" value="27.3" oninput="syncSlider('atemp', this.value, 1)" />
+              <output id="out-atemp">27.3</output>
+            </div>
+            <div class="slider-row">
+              <label for="in-hum">Humidity (%)</label>
+              <input id="in-hum" type="range" min="20" max="98" step="0.5" value="62.1" oninput="syncSlider('hum', this.value, 1)" />
+              <output id="out-hum">62.1</output>
+            </div>
+          </div>
+
+          <button class="btn-primary btn-lg" onclick="submitCustomSample()">Send Custom Reading</button>
+        </div>
+
+        <div class="panel reveal">
+          <h3 class="panel-title">Recent Packets &amp; Safety Alerts</h3>
+          <p class="panel-sub">Latest readings stored in memory (turbidity excluded).</p>
+
+          <table>
+            <thead>
+              <tr><th>Time</th><th>pH</th><th>TDS</th><th>H2O &deg;C</th><th>Status</th><th>Conf</th></tr>
+            </thead>
+            <tbody id="history-body"></tbody>
+          </table>
+
+          <div class="alerts-box">
+            <div class="panel-sub" style="margin-bottom:8px;font-weight:600;color:#f5f5f7;">Unsafe Alerts (&ge; 80%)</div>
+            <div id="alerts-list" class="panel-sub" style="margin:0;">No unsafe alerts recorded.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="foot-inner">
+      <span>Metanoia Water Quality Platform &bull; ESP32-S3 + RA-02 LoRa + Edge Impulse</span>
+      <span>API: <code>GET /health</code> &bull; <code>GET /api/telemetry</code> &bull; <code>POST /api/telemetry</code></span>
+    </div>
+  </footer>
+
   <script>
+    function syncSlider(id, val, digits) {
+      document.getElementById("out-" + id).textContent = Number(val).toFixed(digits);
+    }
+
+    function setRing(elId, circumference, ratio) {
+      const clamped = Math.max(0.08, Math.min(1, ratio));
+      document.getElementById(elId).style.strokeDashoffset = (circumference * (1 - clamped)).toFixed(2);
+    }
+
+    function drawSparkline(svgId, values, color) {
+      const svg = document.getElementById(svgId);
+      if (!svg || values.length < 2) return;
+      const min = Math.min(...values);
+      const max = Math.max(...values);
+      const span = max - min || 1;
+      const pts = values.map((v, i) => {
+        const x = (i / (values.length - 1)) * 160;
+        const y = 30 - ((v - min) / span) * 24;
+        return `${x.toFixed(1)},${y.toFixed(1)}`;
+      }).join(" ");
+      svg.innerHTML = `<polyline fill="none" stroke="${color}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" points="${pts}" />`;
+    }
+
     async function refresh() {
       const res = await fetch("/api/telemetry");
       const data = await res.json();
@@ -134,43 +892,69 @@
       if (!d) return;
 
       const isSafe = d.bacteria_status === "safe";
-      const banner = document.getElementById("status-banner");
-      banner.className = "banner " + (isSafe ? "safe" : "unsafe");
+      const confPct = Math.round(d.confidence * 100);
 
-      const statusEl = document.getElementById("bacteria-status");
-      statusEl.textContent = d.bacteria_status;
-      statusEl.className = "status-title " + (isSafe ? "safe-text" : "unsafe-text");
+      document.getElementById("nav-dot").className = "brand-dot" + (isSafe ? "" : " unsafe");
+      document.getElementById("nav-status").textContent = (data.online ? "Online" : "Stale") + " • " + d.device_id;
 
-      document.getElementById("node-badge").textContent =
-        (data.online ? "Online" : "Stale") + " \u2022 " + d.device_id;
-      document.getElementById("meta-line").textContent =
-        "Source: " + d.source + " \u2022 Updated " + new Date(d.received_at).toLocaleTimeString();
-      document.getElementById("conf-rssi").textContent =
-        Math.round(d.confidence * 100) + "% / " + d.rssi + " dBm";
+      const dialStatus = document.getElementById("dial-status");
+      dialStatus.textContent = d.bacteria_status.toUpperCase();
+      dialStatus.className = "dial-status" + (isSafe ? "" : " unsafe");
+      document.getElementById("dial-conf").textContent = `${confPct}% confidence`;
 
-      document.getElementById("val-ph").textContent = d.ph.toFixed(2);
-      document.getElementById("val-tds").innerHTML = d.tds_ppm.toFixed(1) + ' <span class="unit">ppm</span>';
-      document.getElementById("val-wtemp").innerHTML = d.water_temp_c.toFixed(1) + ' <span class="unit">&deg;C</span>';
-      document.getElementById("val-atemp").innerHTML = d.air_temp_c.toFixed(1) + ' <span class="unit">&deg;C</span>';
-      document.getElementById("val-hum").innerHTML = d.humidity_pct.toFixed(1) + ' <span class="unit">%</span>';
+      document.getElementById("hero-headline").textContent = isSafe
+        ? "Water quality looks clear."
+        : "Elevated bacterial risk detected.";
+      document.getElementById("hero-meta").textContent =
+        `${d.device_id} • Source: ${d.source} • Updated ${new Date(d.received_at).toLocaleTimeString()}`;
 
-      const rows = data.history.slice(-10).reverse().map((r) => `
+      document.getElementById("leg-ph").textContent = `${d.ph.toFixed(2)} pH`;
+      document.getElementById("leg-tds").textContent = `${d.tds_ppm.toFixed(1)} ppm`;
+      document.getElementById("leg-conf").textContent = `${confPct}% • ${d.rssi} dBm`;
+
+      const phHealth = Math.max(0.15, 1 - Math.abs(d.ph - 7.2) / 3.0);
+      const tdsPurity = Math.max(0.15, 1 - d.tds_ppm / 1200);
+      setRing("ring-ph", 691.15, phHealth);
+      setRing("ring-tds", 552.92, tdsPurity);
+      setRing("ring-conf", 414.69, d.confidence);
+
+      document.getElementById("m-ph").textContent = d.ph.toFixed(2);
+      document.getElementById("m-tds").textContent = d.tds_ppm.toFixed(1);
+      document.getElementById("m-wtemp").textContent = d.water_temp_c.toFixed(1);
+      document.getElementById("m-atemp").textContent = d.air_temp_c.toFixed(1);
+      document.getElementById("m-hum").textContent = d.humidity_pct.toFixed(1);
+
+      document.getElementById("bar-ph").style.width = `${Math.min(100, Math.max(8, (d.ph / 14) * 100))}%`;
+      document.getElementById("bar-tds").style.width = `${Math.min(100, Math.max(8, (d.tds_ppm / 1200) * 100))}%`;
+      document.getElementById("bar-wtemp").style.width = `${Math.min(100, Math.max(8, (d.water_temp_c / 40) * 100))}%`;
+      document.getElementById("bar-atemp").style.width = `${Math.min(100, Math.max(8, (d.air_temp_c / 45) * 100))}%`;
+      document.getElementById("bar-hum").style.width = `${Math.min(100, Math.max(8, d.humidity_pct))}%`;
+
+      const recent = data.history.slice(-16);
+      drawSparkline("spark-ph", recent.map((r) => r.ph), "#30d158");
+      drawSparkline("spark-tds", recent.map((r) => r.tds_ppm), "#64d2ff");
+      drawSparkline("spark-wtemp", recent.map((r) => r.water_temp_c), "#ff9f0a");
+      drawSparkline("spark-atemp", recent.map((r) => r.air_temp_c), "#bf5af2");
+      drawSparkline("spark-hum", recent.map((r) => r.humidity_pct), "#0a84ff");
+
+      document.getElementById("history-body").innerHTML = data.history.slice(-7).reverse().map((r) => `
         <tr>
           <td>${new Date(r.received_at).toLocaleTimeString()}</td>
           <td>${r.ph.toFixed(2)}</td>
           <td>${r.tds_ppm.toFixed(1)}</td>
           <td>${r.water_temp_c.toFixed(1)}</td>
-          <td class="${r.bacteria_status === "safe" ? "safe-text" : "unsafe-text"}">${r.bacteria_status}</td>
+          <td class="${r.bacteria_status === "safe" ? "badge-safe" : "badge-unsafe"}">${r.bacteria_status}</td>
           <td>${Math.round(r.confidence * 100)}%</td>
         </tr>`).join("");
-      document.getElementById("history-body").innerHTML = rows;
 
       const alertsEl = document.getElementById("alerts-list");
       alertsEl.innerHTML = data.alerts.length
-        ? data.alerts.slice(0, 8).map((a) =>
-            `<div class="alert-item"><strong>${a.device_id}</strong>: ${a.message}<div class="muted">${new Date(a.received_at).toLocaleTimeString()}</div></div>`
-          ).join("")
-        : '<div class="muted">No unsafe alerts recorded.</div>';
+        ? data.alerts.slice(0, 5).map((a) => `
+            <div class="alert-row">
+              <span><strong>${a.device_id}</strong> &mdash; ${a.message}</span>
+              <span class="alert-time">${new Date(a.received_at).toLocaleTimeString()}</span>
+            </div>`).join("")
+        : "No unsafe alerts recorded.";
     }
 
     async function simulate(mode) {
@@ -181,6 +965,31 @@
       });
       await refresh();
     }
+
+    async function submitCustomSample() {
+      const payload = {
+        device_id: "metanoia-node-01",
+        ph: Number(document.getElementById("in-ph").value),
+        tds_ppm: Number(document.getElementById("in-tds").value),
+        water_temp_c: Number(document.getElementById("in-wtemp").value),
+        air_temp_c: Number(document.getElementById("in-atemp").value),
+        humidity_pct: Number(document.getElementById("in-hum").value),
+        rssi: -67,
+      };
+      await fetch("/api/telemetry", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      await refresh();
+    }
+
+    const observer = new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        if (entry.isIntersecting) entry.target.classList.add("visible");
+      }
+    }, { threshold: 0.12 });
+    document.querySelectorAll(".reveal").forEach((el) => observer.observe(el));
 
     refresh();
     setInterval(refresh, 5000);

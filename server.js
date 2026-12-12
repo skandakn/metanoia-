@@ -93,21 +93,26 @@ function recordTelemetry(payload, source = "device") {
   return entry;
 }
 
-// Seed one initial baseline sample so dashboard renders immediately after cold boot
-recordTelemetry(
-  {
-    device_id: "metanoia-node-01",
-    ph: 7.12,
-    tds_ppm: 340.5,
-    water_temp_c: 24.8,
-    air_temp_c: 27.3,
-    humidity_pct: 62.1,
-    bacteria_status: "safe",
-    confidence: 0.96,
-    rssi: -68,
-  },
-  "seed"
-);
+// Seed a short baseline series so sparklines and rings render immediately on cold boot
+const seedSamples = [
+  { ph: 7.08, tds_ppm: 332.0, water_temp_c: 24.4, air_temp_c: 26.8, humidity_pct: 61.0, rssi: -70 },
+  { ph: 7.10, tds_ppm: 336.4, water_temp_c: 24.5, air_temp_c: 27.0, humidity_pct: 61.4, rssi: -69 },
+  { ph: 7.14, tds_ppm: 338.1, water_temp_c: 24.6, air_temp_c: 27.1, humidity_pct: 61.8, rssi: -68 },
+  { ph: 7.11, tds_ppm: 342.0, water_temp_c: 24.7, air_temp_c: 27.2, humidity_pct: 62.0, rssi: -69 },
+  { ph: 7.12, tds_ppm: 340.5, water_temp_c: 24.8, air_temp_c: 27.3, humidity_pct: 62.1, rssi: -68 },
+];
+
+for (const sample of seedSamples) {
+  recordTelemetry(
+    {
+      device_id: "metanoia-node-01",
+      ...sample,
+      bacteria_status: "safe",
+      confidence: 0.96,
+    },
+    "seed"
+  );
+}
 
 function sendJson(res, statusCode, data) {
   const body = JSON.stringify(data);
